@@ -957,6 +957,22 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     }
 
+    // Deep links (#thermal, #lighting, #gear …) must also work when the visitor
+    // is already on the page — e.g. when the shared link is clicked in a chat
+    // or the address bar changes only the fragment, which does not reload.
+    window.addEventListener("hashchange", function () {
+      var h = (window.location.hash || "").replace(/^#/, "");
+      if (!h || h === activeCat) return;
+      if (!CATS.filter(function (c) { return c.id === h; }).length) return;
+      activeCat = h;
+      renderTabs();
+      renderGrid();
+      var bar = $(".toolbar");
+      if (bar && bar.scrollIntoView) {
+        try { bar.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      }
+    });
+
     showInstall();
   }
 
