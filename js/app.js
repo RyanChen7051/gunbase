@@ -298,7 +298,7 @@
     visible.forEach(function (c, i) {
       var n = counts[c.id] || 0;
       var badge = c.contactOnly ? t("cat_contact")
-        : (n ? n + " " + t("cat_unit") : t("cat_soon"));
+        : (n ? n + " " + t(n === 1 ? "cat_unit_one" : "cat_unit") : t("cat_soon"));
       var b = document.createElement("button");
       b.type = "button";
       b.className = "cat" + (c.id === activeCat ? " is-active" : "");
