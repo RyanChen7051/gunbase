@@ -1,5 +1,5 @@
 // GunBase 火械基地 — Service Worker (offline app shell)
-var CACHE = "gunbase-v25";
+var CACHE = "gunbase-v26";
 var SHELL = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ var SHELL = [
   "js/other-products.js",
   "js/partner-scopes.js",
   "js/smart-glasses.js",
+  "js/thermal.js",
   "js/app.js",
   "js/admin.js",
   "libs/xlsx.full.min.js",
@@ -25,6 +26,7 @@ var SHELL = [
   "images/GB-OTH-001.jpg",
   "images/GB-OTH-001-2.jpg",
   "images/GB-OTH-001-3.jpg",
+  "images/GB-095.jpg",
   "images/GB-CAT-IMG-01.jpg",
   "images/GB-CAT-IMG-02.jpg",
   "images/GB-CAT-IMG-03.jpg",
