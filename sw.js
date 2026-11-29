@@ -1,5 +1,5 @@
 // GunBase 火械基地 — Service Worker (offline app shell)
-var CACHE = "gunbase-v27";
+var CACHE = "gunbase-v28";
 var SHELL = [
   "./",
   "index.html",
@@ -81,11 +81,16 @@ self.addEventListener("fetch", function (e) {
   // catalog files only showed up after the user manually cleared site data.
   // Network-first guarantees "reload = latest", while the cache still covers
   // the offline case and slow/flaky networks.
+  // cache:"no-cache" is required: a plain fetch() still honours the HTTP cache
+  // (GitHub Pages sends max-age=600), so for ~10 minutes after a deploy the
+  // "fresh" request would hand back the previous javascript. Revalidating
+  // instead of trusting max-age keeps the site current without disabling
+  // caching altogether — servers answer 304 when nothing changed.
   var isDoc = e.request.mode === "navigate" || e.request.destination === "document";
   var isCode = /\.(js|css|webmanifest)$/i.test(url.pathname);
   if (isDoc || isCode) {
     e.respondWith(
-      fetch(e.request).then(function (res) {
+      fetch(e.request, { cache: "no-cache" }).then(function (res) {
         if (res && res.ok && url.origin === location.origin) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
