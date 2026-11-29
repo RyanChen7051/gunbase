@@ -954,7 +954,27 @@
     $("#updateBtn").onclick = forceUpdate;
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      // A new sw.js installs and claims the page immediately (skipWaiting +
+      // clients.claim). Without this listener the visitor keeps reading the
+      // document that the previous worker already handed over, so a fresh
+      // deploy looks invisible until the tab is closed or manually cleared.
+      // Reload exactly once, only when a worker was already in charge — a
+      // first-time visitor has no controller and must not see a reload.
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) return;
+        if (sessionStorage.getItem("gb_sw_reloaded") === "1") return;
+        sessionStorage.setItem("gb_sw_reloaded", "1");
+        window.location.reload();
+      });
+      setTimeout(function () { sessionStorage.removeItem("gb_sw_reloaded"); }, 4000);
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        // Ask for an update on every load, and hourly for long-lived tabs.
+        if (reg && reg.update) {
+          try { reg.update(); } catch (e) {}
+          setInterval(function () { try { reg.update(); } catch (e) {} }, 3600000);
+        }
+      }).catch(function () {});
     }
 
     // Deep links (#thermal, #lighting, #gear …) must also work when the visitor
