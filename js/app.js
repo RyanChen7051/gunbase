@@ -8,6 +8,9 @@
   var CFG = window.GUNBASE_CONFIG;
   var I18N = window.I18N;
   var CATS = window.GUNBASE_CATEGORIES;
+  // Old links (#hardware) must keep working after the category was renamed.
+  var CAT_ALIAS = { hardware: "laser" };
+  function normCat(id) { return CAT_ALIAS[id] || id; }
   var LANGS = window.GUNBASE_LANGS;
   var S2T = window.GUNBASE_S2T || { map: {}, words: [] };
 
@@ -284,15 +287,18 @@
     var tabs = $("#tabs");
     var counts = {};
     getProducts().forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
-    // Empty categories are hidden; contact-only (Custom / OEM) always stays.
-    var visible = CATS.filter(function (c) { return c.contactOnly || counts[c.id]; });
+    // Empty categories are hidden; contact-only (Custom / OEM) always stays,
+    // and upcoming ones stay visible with a SOON badge so buyers can see the
+    // roadmap and send an inquiry before stock lands.
+    var visible = CATS.filter(function (c) { return c.contactOnly || c.upcoming || counts[c.id]; });
     if (!visible.filter(function (c) { return c.id === activeCat; }).length) activeCat = defaultCat();
     var cc = $("#catCount");
     if (cc) cc.textContent = visible.length;
     tabs.innerHTML = "";
     visible.forEach(function (c, i) {
       var n = counts[c.id] || 0;
-      var badge = c.contactOnly ? t("cat_contact") : n + " " + t("cat_unit");
+      var badge = c.contactOnly ? t("cat_contact")
+        : (n ? n + " " + t("cat_unit") : t("cat_soon"));
       var b = document.createElement("button");
       b.type = "button";
       b.className = "cat" + (c.id === activeCat ? " is-active" : "");
@@ -317,6 +323,24 @@
       };
       tabs.appendChild(b);
     });
+  }
+
+  // ---------- Upcoming category placeholder ----------
+  // Rendered for categories that exist in the roadmap but have no SKU yet.
+  function buildSoonCard(c) {
+    var el = document.createElement("div");
+    el.className = "card card--soon";
+    el.innerHTML =
+      '<div class="card__media">' +
+        '<div class="card__ph">' + crosshairSVG() + "</div>" +
+        '<span class="card__soon-badge">' + esc(t("cat_soon")) + "</span>" +
+      "</div>" +
+      '<div class="card__body">' +
+        '<div class="card__name">' + esc(t(c.key)) + "</div>" +
+        '<div class="card__sku">' + esc(t("cat_soon_note")) + "</div>" +
+        '<div class="card__meta"><span>' + esc(t("price_private")) + "</span></div>" +
+      "</div>";
+    return el;
   }
 
   // ---------- Custom / OEM lead card: direct contact window ----------
@@ -417,7 +441,13 @@
     $("#count").textContent = catName + (catName ? " / " : "") + (showCustom
       ? (list.length ? t("custom_count") + " - " + list.length + " " + t("result_count") : t("custom_count"))
       : list.length + " " + t("result_count"));
-    $("#noResult").style.display = (list.length || showCustom) ? "none" : "block";
+    $("#noResult").style.display = (list.length || showCustom || (cur && cur.upcoming)) ? "none" : "block";
+
+    // Upcoming category with no stock yet: keep the shelf occupied with one
+    // "stocking" card instead of an empty page, so the inquiry path stays open.
+    if (!searching && cur && cur.upcoming && !list.length) {
+      grid.appendChild(buildSoonCard(cur));
+    }
 
     list.forEach(function (p) {
       var card = document.createElement("div");
@@ -899,7 +929,7 @@
   function init() {
     // Deep link: #custom opens the Custom / OEM contact tab directly,
     // so sales can share a direct URL to the contact window.
-    var hashCat = (window.location.hash || "").replace(/^#/, "");
+    var hashCat = normCat((window.location.hash || "").replace(/^#/, ""));
     if (CATS.filter(function (c) { return c.id === hashCat; }).length) activeCat = hashCat;
     applyI18n();
     renderTabs();
@@ -981,7 +1011,7 @@
     // is already on the page — e.g. when the shared link is clicked in a chat
     // or the address bar changes only the fragment, which does not reload.
     window.addEventListener("hashchange", function () {
-      var h = (window.location.hash || "").replace(/^#/, "");
+      var h = normCat((window.location.hash || "").replace(/^#/, ""));
       if (!h || h === activeCat) return;
       if (!CATS.filter(function (c) { return c.id === h; }).length) return;
       activeCat = h;
