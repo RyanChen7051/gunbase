@@ -482,20 +482,43 @@
   // A family with no stocked SKU still has to answer "what can you make for
   // this gun?". The part categories for its platform become the visible shelf,
   // each one quoting by model, so the page never reads as an empty search.
-  function buildPartTiles(groupId) {
-    var parts = t("sg_p_" + groupId).split("\u00b7")
+  function partCard(name) {
+    var d = document.createElement("div");
+    d.className = "pcard";
+    d.innerHTML = '<span class="pcard__name">' + esc(name) + "</span>" +
+      '<span class="pcard__note">' + esc(t("sg_by_model")) + "</span>";
+    return d;
+  }
+  function partGrid(names) {
+    var g = document.createElement("div");
+    g.className = "partsgrid";
+    names.forEach(function (n) { g.appendChild(partCard(n)); });
+    return g;
+  }
+  // A platform with a full parts set renders one titled shelf per assembly
+  // (upper / bolt / lower / feed). Every other platform keeps the short
+  // summary split out of sg_p_<group>.
+  function buildPartTiles(series) {
+    var set = (series && series.parts) ? (window.GUNBASE_PARTSETS || {})[series.parts] : null;
+    if (set && set.groups) {
+      var wrap = document.createElement("div");
+      wrap.className = "partsets";
+      set.groups.forEach(function (grp) {
+        var sec = document.createElement("section");
+        sec.className = "pset";
+        var h = document.createElement("h4");
+        h.className = "pset__title";
+        h.innerHTML = esc(t(grp.key)) + '<span class="pset__n">' + grp.items.length + "</span>";
+        sec.appendChild(h);
+        sec.appendChild(partGrid(grp.items.map(function (k) { return t("pr_" + k); })));
+        wrap.appendChild(sec);
+      });
+      return wrap;
+    }
+    var names = t("sg_p_" + (series ? series.group : "")).split("\u00b7")
       .map(function (x) { return x.trim(); })
       .filter(function (x) { return !!x; });
-    var wrap = document.createElement("div");
-    wrap.className = "partsgrid";
-    parts.forEach(function (name) {
-      var d = document.createElement("div");
-      d.className = "pcard";
-      d.innerHTML = '<span class="pcard__name">' + esc(name) + "</span>" +
-        '<span class="pcard__note">' + esc(t("sg_by_model")) + "</span>";
-      wrap.appendChild(d);
-    });
-    return wrap;
+    return partGrid(names);
   }
   function seriesInquiryMail(s) {
     var subject = t("sg_inq_subject") + loc(s.name);
@@ -523,11 +546,29 @@
     }
   }
   function seriesHeadEl() { return $("#seriesHead"); }
+  function partsSetOf(s) {
+    return (s && s.parts) ? (window.GUNBASE_PARTSETS || {})[s.parts] || null : null;
+  }
+  function partsTotal(s) {
+    var set = partsSetOf(s);
+    if (!set || !set.groups) return 0;
+    return set.groups.reduce(function (a, g) { return a + g.items.length; }, 0);
+  }
+  // Headline "compatible parts" line: assemblies for a full parts set,
+  // otherwise the short summary shared by every platform in the group.
+  function partsLine(s) {
+    var set = partsSetOf(s);
+    if (set && set.groups) {
+      return set.groups.map(function (g) { return t(g.key); }).join(" \u00b7 ");
+    }
+    return t("sg_p_" + (s ? s.group : ""));
+  }
   function renderSeriesHead(s) {
     var el = seriesHeadEl();
     if (!el) return;
     if (!s) { el.hidden = true; el.innerHTML = ""; return; }
     var n = seriesCounts()[s.id] || 0;
+    var pt = partsTotal(s);
     el.hidden = false;
     el.className = "serieshead";
     el.innerHTML =
@@ -537,10 +578,12 @@
           '<p class="shead__eyebrow">' + esc(sgLabel(s.group)) + "</p>" +
           '<h3 class="shead__title">' + esc(loc(s.name)) + "</h3>" +
           '<p class="shead__aka">' + esc(s.aka) + "</p>" +
-          '<p class="shead__parts"><b>' + esc(t("sg_parts")) + "</b><span>" + esc(t("sg_p_" + s.group)) + "</span></p>" +
+          '<p class="shead__parts"><b>' + esc(t("sg_parts")) + "</b><span>" + esc(partsLine(s)) + "</span></p>" +
         "</div>" +
         '<div class="shead__side">' +
-          '<span class="shead__soon">' + esc(n ? n + " " + t("cat_unit") : t("sg_soon")) + "</span>" +
+          '<span class="shead__soon">' + esc(n
+            ? n + " " + t("cat_unit")
+            : (pt ? pt + " " + t("sg_part_cats") : t("sg_soon"))) + "</span>" +
           '<a class="btn btn--sm btn--accent" href="' + esc(seriesInquiryMail(s)) + '">' + esc(t("sg_inquiry")) + "</a>" +
           (CFG.whatsapp
             ? '<a class="btn btn--sm btn--ghost" target="_blank" rel="noopener" href="' + esc(seriesInquiryWa(s)) + '">WhatsApp</a>'
@@ -702,7 +745,7 @@
     grid.classList.remove("is-series");
     grid.innerHTML = "";
     if (hitSeries.length) grid.appendChild(seriesBlock(hitSeries));
-    if (!searching && curSeries && !list.length) grid.appendChild(buildPartTiles(curSeries.group));
+    if (!searching && curSeries && !list.length) grid.appendChild(buildPartTiles(curSeries));
     var showCustom = !searching && (activeCat === "custom");
     if (showCustom) grid.appendChild(buildCustomCard());
     var catName = searching ? t("cat_search")
@@ -716,7 +759,9 @@
     $("#count").textContent = catName + (catName ? " / " : "") + (showCustom
       ? (list.length ? t("custom_count") + " - " + list.length + " " + t("result_count") : t("custom_count"))
       : cntTxt);
-    $("#noResult").style.display = (list.length || showCustom || hitSeries.length || (cur && cur.upcoming)) ? "none" : "block";
+    // A series page always shows its parts shelf, so it never counts as empty.
+    $("#noResult").style.display = (list.length || showCustom || hitSeries.length
+      || curSeries || (cur && cur.upcoming)) ? "none" : "block";
 
     // Upcoming category with no stock yet: keep the shelf occupied with one
     // "stocking" card instead of an empty page, so the inquiry path stays open.

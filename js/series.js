@@ -23,10 +23,37 @@ window.GUNBASE_SERIES_GROUPS = [
   { id: "pistol",   key: "sg_g_pistol"   }
 ];
 
+/* ---------------------------------------------------------------------
+   Full parts sets — used when a platform is common enough that buyers
+   expect the whole exploded view, not a six-item summary.
+   `parts: "<setId>"` on a series points here; the shelf then renders one
+   titled group per assembly. Item ids map to `pr_<id>` in i18n-series.js.
+   --------------------------------------------------------------------- */
+window.GUNBASE_PARTSETS = {
+  ar: {
+    groups: [
+      { key: "pg_upper", items: [
+        "upper", "barrel", "barrel_nut", "gas_block", "gas_tube",
+        "muzzle", "handguard", "charging_handle", "port_cover", "forward_assist"
+      ] },
+      { key: "pg_bcg", items: [
+        "bcg", "bolt", "firing_pin", "cam_pin", "extractor", "ejector"
+      ] },
+      { key: "pg_lower", items: [
+        "lower", "trigger", "safety", "mag_catch", "bolt_catch",
+        "grip", "buffer_tube", "buffer", "stock", "lpk"
+      ] },
+      { key: "pg_feed", items: [
+        "magazine", "sling_mount"
+      ] }
+    ]
+  }
+};
+
 window.GUNBASE_SERIES = [
   /* ---------- rifle platforms ---------- */
-  { id: "ar15",   group: "rifle", name: { en: "AR-15 / M4",              zh: "AR-15 / M4 系列" },        aka: "AR-15 · M4 · M16 · AR9" },
-  { id: "ar10",   group: "rifle", name: { en: "AR-10 / LR-308",          zh: "AR-10 / LR-308 系列" },    aka: "AR-10 · LR-308 · SR-25" },
+  { id: "ar15",   group: "rifle", parts: "ar", name: { en: "AR-15 / M4",              zh: "AR-15 / M4 系列" },        aka: "AR-15 · M4 · M16 · AR9" },
+  { id: "ar10",   group: "rifle", parts: "ar", name: { en: "AR-10 / LR-308",          zh: "AR-10 / LR-308 系列" },    aka: "AR-10 · LR-308 · SR-25" },
   { id: "ak",     group: "rifle", name: { en: "AK Series",               zh: "AK 系列" },                aka: "AK-47 · AKM · AK-74 · AK-12 · RPK" },
   { id: "hk416",  group: "rifle", name: { en: "HK416 / HK417",           zh: "HK416 / HK417 系列" },     aka: "HK416 · HK417 · MR556" },
   { id: "scar",   group: "rifle", name: { en: "FN SCAR",                 zh: "FN SCAR 系列" },           aka: "SCAR-L · SCAR-H · 16S · 17S" },
