@@ -391,6 +391,7 @@
         '<span class="cat__desc">' + esc(t(c.descKey)) + "</span>" +
         '<span class="cat__go">' + esc(t("cat_explore")) + "</span>";
       b.onclick = function () {
+        navPush();
         activeCat = c.id;
         activeSeries = null;
         if (window.location.hash) {
@@ -509,6 +510,7 @@
     return waLink(t("sg_inq_subject") + loc(s.name) + " / " + s.aka);
   }
   function openSeries(id) {
+    navPush();
     activeSeries = seriesById(id) ? id : null;
     try {
       history.replaceState(null, "", "#" + activeCat + (activeSeries ? "/" + activeSeries : ""));
@@ -1198,6 +1200,54 @@
     $("#installBar").classList.add("show");
   }
 
+  // ---------- in-app back (the ‹ FAB beside Update) ----------
+  // Category and series navigation write the hash with history.replaceState(),
+  // so the browser's own back button would leave the site. Keep a small
+  // trail instead: series -> series wall -> default category -> previous page.
+  var navStack = [];
+  function navSnapshot() {
+    return { cat: activeCat, series: activeSeries, y: window.pageYOffset || 0 };
+  }
+  function navPush() {
+    var cur = navSnapshot();
+    var last = navStack[navStack.length - 1];
+    if (last && last.cat === cur.cat && last.series === cur.series) return;
+    navStack.push(cur);
+    if (navStack.length > 40) navStack.shift();
+  }
+  function navRestore(s) {
+    var known = CATS.filter(function (c) { return c.id === s.cat; }).length;
+    activeCat = known ? s.cat : defaultCat();
+    activeSeries = seriesById(s.series) ? s.series : null;
+    try {
+      history.replaceState(null, "", activeCat
+        ? "#" + activeCat + (activeSeries ? "/" + activeSeries : "")
+        : window.location.pathname + window.location.search);
+    } catch (e) {}
+    renderTabs();
+    renderGrid();
+    try { window.scrollTo(0, s.y || 0); } catch (e) {}
+  }
+  function goBack() {
+    var target = null;
+    while (navStack.length) {
+      var s = navStack.pop();
+      if (s.cat !== activeCat || s.series !== activeSeries) { target = s; break; }
+    }
+    if (!target) {
+      // Deep link or first visit: walk up one catalog level instead.
+      if (activeSeries) target = { cat: activeCat, series: null, y: 0 };
+      else if (activeCat !== defaultCat()) target = { cat: defaultCat(), series: null, y: 0 };
+    }
+    if (target) { navRestore(target); return; }
+    // Already at the root view — use the browser's history if there is any,
+    // otherwise just return to the top of the page.
+    if (window.history.length > 1) {
+      try { window.history.back(); return; } catch (e) {}
+    }
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
   // ---------- force update catalog (clear SW cache + reload) ----------
   function forceUpdate() {
     var btn = $("#updateBtn");
@@ -1280,6 +1330,12 @@
       catch (e) { window.scrollTo(0, 0); }
     };
     $("#updateBtn").onclick = forceUpdate;
+    var bb = $("#backBtn");
+    if (bb) {
+      bb.title = t("btn_back");
+      bb.setAttribute("aria-label", t("btn_back"));
+      bb.onclick = goBack;
+    }
 
     if ("serviceWorker" in navigator) {
       // A new sw.js installs and claims the page immediately (skipWaiting +
@@ -1314,6 +1370,7 @@
       if (!CATS.filter(function (c) { return c.id === h.cat; }).length) return;
       var sid = seriesById(h.series) ? h.series : null;
       if (h.cat === activeCat && sid === activeSeries) return;
+      navPush();
       activeCat = h.cat;
       activeSeries = sid;
       renderTabs();
