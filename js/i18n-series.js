@@ -23,13 +23,13 @@ window.I18N_SG = {
     "sg_g_launcher": "Grenade launchers",
     "sg_g_mg": "Machine guns",
     "sg_g_pistol": "Pistol platforms",
-    "sg_p_rifle": "Barrels · magazines · bolt groups · charging handles · stocks · handguards",
-    "sg_p_smg": "Barrels · magazines · bolt groups · charging handles · folding stocks",
-    "sg_p_sniper": "Barrels · magazines · bolts · chassis & stocks · muzzle brakes",
-    "sg_p_shotgun": "Barrels · magazine tubes · bolts · pump assemblies · stocks",
-    "sg_p_launcher": "Launch tubes · trigger groups · sight mounts · brackets",
-    "sg_p_mg": "Barrels · feed trays · bolts · bipods · links",
-    "sg_p_pistol": "Barrels · magazines · recoil springs · slide parts · grips"
+    "sg_p_rifle": "Barrels · Magazines · Bolt groups · Charging handles · Stocks · Handguards",
+    "sg_p_smg": "Barrels · Magazines · Bolt groups · Charging handles · Folding stocks",
+    "sg_p_sniper": "Barrels · Magazines · Bolts · Chassis & stocks · Muzzle brakes",
+    "sg_p_shotgun": "Barrels · Magazine tubes · Bolts · Pump assemblies · Stocks",
+    "sg_p_launcher": "Launch tubes · Trigger groups · Sight mounts · Brackets",
+    "sg_p_mg": "Barrels · Feed trays · Bolts · Bipods · Links",
+    "sg_p_pistol": "Barrels · Magazines · Recoil springs · Slide parts · Grips"
   },
 
   zh: {
@@ -107,13 +107,13 @@ window.I18N_SG = {
     "sg_g_launcher": "Lanzagranadas",
     "sg_g_mg": "Ametralladoras",
     "sg_g_pistol": "Plataformas de pistola",
-    "sg_p_rifle": "Cañones · cargadores · conjuntos de cerrojo · manetas de carga · culatas · guardamanos",
-    "sg_p_smg": "Cañones · cargadores · conjuntos de cerrojo · manetas de carga · culatas plegables",
-    "sg_p_sniper": "Cañones · cargadores · cerrojos · chasis y culatas · frenos de boca",
-    "sg_p_shotgun": "Cañones · tubos de carga · cerrojos · conjuntos de corredera · culatas",
-    "sg_p_launcher": "Tubos de lanzamiento · grupos de disparo · monturas de mira · soportes",
-    "sg_p_mg": "Cañones · sistemas de alimentación · cerrojos · bípodes · eslabones",
-    "sg_p_pistol": "Cañones · cargadores · muelles de recuperación · partes de corredera · empuñaduras"
+    "sg_p_rifle": "Cañones · Cargadores · Conjuntos de cerrojo · Manetas de carga · Culatas · Guardamanos",
+    "sg_p_smg": "Cañones · Cargadores · Conjuntos de cerrojo · Manetas de carga · Culatas plegables",
+    "sg_p_sniper": "Cañones · Cargadores · Cerrojos · Chasis y culatas · Frenos de boca",
+    "sg_p_shotgun": "Cañones · Tubos de carga · Cerrojos · Conjuntos de corredera · Culatas",
+    "sg_p_launcher": "Tubos de lanzamiento · Grupos de disparo · Monturas de mira · Soportes",
+    "sg_p_mg": "Cañones · Sistemas de alimentación · Cerrojos · Bípodes · Eslabones",
+    "sg_p_pistol": "Cañones · Cargadores · Muelles de recuperación · Partes de corredera · Empuñaduras"
   },
 
   pt: {
@@ -135,13 +135,13 @@ window.I18N_SG = {
     "sg_g_launcher": "Lança-granadas",
     "sg_g_mg": "Metralhadoras",
     "sg_g_pistol": "Plataformas de pistola",
-    "sg_p_rifle": "Canos · carregadores · conjuntos de ferrolho · alavancas de manejo · coronhas · guarda-mãos",
-    "sg_p_smg": "Canos · carregadores · conjuntos de ferrolho · alavancas de manejo · coronhas dobráveis",
-    "sg_p_sniper": "Canos · carregadores · ferrolhos · chassis e coronhas · freios de boca",
-    "sg_p_shotgun": "Canos · tubos de munição · ferrolhos · conjuntos de bombeamento · coronhas",
-    "sg_p_launcher": "Tubos de lançamento · conjuntos de gatilho · montagens de mira · suportes",
-    "sg_p_mg": "Canos · sistemas de alimentação · ferrolhos · bipés · elos",
-    "sg_p_pistol": "Canos · carregadores · molas de recuperação · peças de ferrolho · empunhaduras"
+    "sg_p_rifle": "Canos · Carregadores · Conjuntos de ferrolho · Alavancas de manejo · Coronhas · Guarda-mãos",
+    "sg_p_smg": "Canos · Carregadores · Conjuntos de ferrolho · Alavancas de manejo · Coronhas dobráveis",
+    "sg_p_sniper": "Canos · Carregadores · Ferrolhos · Chassis e coronhas · Freios de boca",
+    "sg_p_shotgun": "Canos · Tubos de munição · Ferrolhos · Conjuntos de bombeamento · Coronhas",
+    "sg_p_launcher": "Tubos de lançamento · Conjuntos de gatilho · Montagens de mira · Suportes",
+    "sg_p_mg": "Canos · Sistemas de alimentação · Ferrolhos · Bipés · Elos",
+    "sg_p_pistol": "Canos · Carregadores · Molas de recuperação · Peças de ferrolho · Empunhaduras"
   },
 
   fr: {
@@ -163,13 +163,13 @@ window.I18N_SG = {
     "sg_g_launcher": "Lance-grenades",
     "sg_g_mg": "Mitrailleuses",
     "sg_g_pistol": "Plateformes pistolet",
-    "sg_p_rifle": "Canons · chargeurs · groupes culasse · poignées d'armement · crosses · garde-mains",
-    "sg_p_smg": "Canons · chargeurs · groupes culasse · poignées d'armement · crosses pliantes",
-    "sg_p_sniper": "Canons · chargeurs · culasses · châssis et crosses · freins de bouche",
-    "sg_p_shotgun": "Canons · tubes chargeurs · culasses · ensembles de pompe · crosses",
-    "sg_p_launcher": "Tubes de lancement · groupes de détente · montures d'optique · supports",
-    "sg_p_mg": "Canons · systèmes d'alimentation · culasses · bipieds · maillons",
-    "sg_p_pistol": "Canons · chargeurs · ressorts récupérateurs · pièces de culasse · poignées"
+    "sg_p_rifle": "Canons · Chargeurs · Groupes culasse · Poignées d'armement · Crosses · Garde-mains",
+    "sg_p_smg": "Canons · Chargeurs · Groupes culasse · Poignées d'armement · Crosses pliantes",
+    "sg_p_sniper": "Canons · Chargeurs · Culasses · Châssis et crosses · Freins de bouche",
+    "sg_p_shotgun": "Canons · Tubes chargeurs · Culasses · Ensembles de pompe · Crosses",
+    "sg_p_launcher": "Tubes de lancement · Groupes de détente · Montures d'optique · Supports",
+    "sg_p_mg": "Canons · Systèmes d'alimentation · Culasses · Bipieds · Maillons",
+    "sg_p_pistol": "Canons · Chargeurs · Ressorts récupérateurs · Pièces de culasse · Poignées"
   },
 
   ar: {
