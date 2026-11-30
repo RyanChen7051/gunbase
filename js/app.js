@@ -9,7 +9,7 @@
   var I18N = window.I18N;
   var CATS = window.GUNBASE_CATEGORIES;
   // Old links (#hardware) must keep working after the category was renamed.
-  var CAT_ALIAS = { hardware: "laser" };
+  var CAT_ALIAS = { hardware: "laser", metal: "mounts" };
   function normCat(id) { return CAT_ALIAS[id] || id; }
   var LANGS = window.GUNBASE_LANGS;
   var S2T = window.GUNBASE_S2T || { map: {}, words: [] };
@@ -454,9 +454,12 @@
     if (showCustom) grid.appendChild(buildCustomCard());
     var cur = CATS.filter(function (c) { return c.id === activeCat; })[0];
     var catName = searching ? t("cat_search") : (cur ? t(cur.key) : "");
+    var cntTxt = list.length
+      ? list.length + " " + t("result_count")
+      : (cur && cur.upcoming ? t("cat_soon") : "0 " + t("result_count"));
     $("#count").textContent = catName + (catName ? " / " : "") + (showCustom
       ? (list.length ? t("custom_count") + " - " + list.length + " " + t("result_count") : t("custom_count"))
-      : list.length + " " + t("result_count"));
+      : cntTxt);
     $("#noResult").style.display = (list.length || showCustom || (cur && cur.upcoming)) ? "none" : "block";
 
     // Upcoming category with no stock yet: keep the shelf occupied with one

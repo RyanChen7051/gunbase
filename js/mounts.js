@@ -3,7 +3,7 @@
 window.GUNBASE_MOUNTS = [
   {
     id: "GB-M01",
-    category: "accessories",
+    category: "mounts",
     name: { en: "Flip-to-Side Picatinny Mount (90°)", zh: "侧翻皮卡支架（90°）" },
     sku: "GB-M01",
     desc: {
@@ -20,7 +20,7 @@ window.GUNBASE_MOUNTS = [
   },
   {
     id: "GB-M02",
-    category: "accessories",
+    category: "mounts",
     name: { en: "45° Offset Picatinny Mount", zh: "45° 皮卡支架" },
     sku: "GB-M02",
     desc: {
@@ -37,7 +37,7 @@ window.GUNBASE_MOUNTS = [
   },
   {
     id: "GB-M03",
-    category: "accessories",
+    category: "mounts",
     name: { en: "Picatinny Quick-Detach Mount", zh: "皮卡快拆支架" },
     sku: "GB-M03",
     desc: {
@@ -54,7 +54,7 @@ window.GUNBASE_MOUNTS = [
   },
   {
     id: "GB-M04",
-    category: "accessories",
+    category: "mounts",
     name: { en: "O-Ring Clamp Mount", zh: "O 型圈支架" },
     sku: "GB-M04",
     desc: {
