@@ -16,6 +16,178 @@ window.GUNBASE_PRODUCTS = [
     price: 0,
     moq: "",
     specs: { en: "Uncooled VOx detector (640x512 / 384x288) | Multiple color palettes (white/black/red hot/fusion/rainbow) | 1x/2x/4x/8x digital zoom | Photo & video recording | Wi-Fi | Recoil-rated | Weather-sealed", zh: "用途: 红外热成像仪是一款可手持或武器安装式热成像设备，可在白天或小雨、小雪、干燥烟雾及微光至全黑等恶劣条件下实现观察、目标识别和被动目标捕获功能。\n技术规格:\n探测器分辨率 ：640×512@12um  NETD＜35mK（25℃ ，F#1.0）；50Hz；8-14um\n显示屏分辨率：1024*768；0.39寸屏\n物镜焦距：50mm\n分划样式：十字分划，校正后隐藏，快捷键复杂隐藏\n分划颜色：红、绿、黑、白、蓝，具有A/B/C/D/E/F/G共7个用户分划设定菜单，分别具有校正与保存功能。\n电子变倍：1X/2X/4X/8X，放大后十字光标位置不改变\n拍照、录像：支持拍照和录像，支持设备内菜单查看和回放\n抗冲击3000发7.62和5.56制式子弹\n反冲击：支持\n语言：英语\n图像极性：白热、黑热、红热、融合、绿热、彩虹\n画中画：支持\n电子罗盘：支持，含罗盘校准，可以测量垂直与水平倾斜角度\n热点追踪：支持\n盲元修正：支持\nWiFi：支持\n图像校正：快门修正，快门优化时间＜0.8S\n图像增强：支持（热成像增益手动调节等级）\n图像亮度：1～10档 可调\n图像对比度：1～10档 可调\n屏幕亮度调节：1～10档 可调\n系统信息：支持，含序列号、软件版本、软核版本、逻辑版本等\n恢复出厂：支持\n时间日期显示：支持，具有实时时钟功能并可调\n开机时间：＜10S\n电量显示：支持，实时电量显示及欠压指示功能\nOSD：支持\n存储：64G ，且支持格式化\n具有固件在线升级功能\n连续工作时间（常温25℃）:＞9小时，2节18650电池；输出4.2V电压\n接口：采用航空插头，支持外部供电，通信，刷机，图片和视频导出\n环境要求：工作温度：-30℃~+55℃ ；存储温度：-40℃~+70℃\n* 性能表现会因环境条件不同而有所差异。" },
+    features: {
+      en: [
+              "640x512 @ 12 um uncooled VOx core, NETD < 35 mK, 8-14 um band: separates bodies from background through fog, smoke and backlight",
+              "50 mm objective and a 0.39-inch 1024x768 OLED, 1x-8x digital zoom",
+              "Rated to take 3000 rounds of 7.62 and 5.56, so it stays on zero on a rail",
+              "Cross reticle in five colours plus seven user profiles (A-G), each with its own zero saved after calibration",
+              "Hotspot tracking, picture-in-picture, defective-pixel correction and image enhancement, added one layer at a time",
+              "On-board electronic compass, calibratable, reads vertical and horizontal tilt",
+              "64 GB storage, records photo and video in the body with playback; Wi-Fi transfer; firmware upgrade on the fly",
+              "Two 18650 cells, more than 9 hours of continuous work at 25 C"
+            ],
+      zh: [
+              "640×512@12µm 非制冷氧化钒，NETD<35mK，8–14µm 波段，雾、烟、逆光里也能把人和背景分开",
+              "50mm 物镜 + 0.39 英寸 1024×768 OLED，1×–8× 数字变倍",
+              "按 7.62 / 5.56 各 3000 发抗冲击设计，上枪不担心跑零",
+              "十字分划五色可换，A–G 七组用户分划各自校正保存，换枪换弹不用重来",
+              "热点追踪、画中画、盲元修正、图像增强，细节一档一档往上加",
+              "板载电子罗盘，可校准，顺带读出垂直与水平倾角",
+              "64GB 存储，机身直接拍照录像并回放；Wi-Fi 传图；固件支持在线升级",
+              "双 18650 供电，25℃ 下连续工作 9 小时以上"
+            ]
+    },
+    specTable: {
+      en: [
+              [
+                "Detector",
+                "640 x 512 @ 12 um uncooled VOx (the supplier sheet also lists a 384 x 288 version)"
+              ],
+              [
+                "Thermal sensitivity",
+                "NETD < 35 mK (25 C, F#1.0)"
+              ],
+              [
+                "Band / frame rate",
+                "8-14 um / 50 Hz"
+              ],
+              [
+                "Objective",
+                "50 mm"
+              ],
+              [
+                "Display",
+                "0.39 inch OLED, 1024 x 768"
+              ],
+              [
+                "Digital zoom",
+                "1x / 2x / 4x / 8x"
+              ],
+              [
+                "Image polarity",
+                "White hot / black hot / red hot / fusion / green hot / rainbow"
+              ],
+              [
+                "Reticle",
+                "Cross reticle in red / green / black / white / blue; seven user profiles A-G, each with its own zero"
+              ],
+              [
+                "Recoil",
+                "3000 rounds of 7.62 and 5.56 service ammunition"
+              ],
+              [
+                "Recording & storage",
+                "Photo and video with in-device playback; 64 GB, formattable"
+              ],
+              [
+                "Wireless / upgrade",
+                "Wi-Fi; firmware upgrade supported"
+              ],
+              [
+                "Assist functions",
+                "Hotspot tracking, picture-in-picture, defective-pixel correction, electronic compass with calibration, image enhancement"
+              ],
+              [
+                "Brightness / contrast",
+                "Image brightness, contrast and screen brightness, 1-10 steps each"
+              ],
+              [
+                "Battery / runtime",
+                "2 x 18650, > 9 h at 25 C, 4.2 V output"
+              ],
+              [
+                "Interface",
+                "Aviation plug: external power, communication, firmware flashing, photo/video export"
+              ],
+              [
+                "Operating / storage temp",
+                "-30 to +55 C / -40 to +70 C"
+              ],
+              [
+                "Start-up time",
+                "< 10 s"
+              ],
+              [
+                "Menu language",
+                "English"
+              ]
+            ],
+      zh: [
+              [
+                "探测器",
+                "640×512@12µm 非制冷氧化钒（供应资料另列 384×288 版本）"
+              ],
+              [
+                "热灵敏度",
+                "NETD<35mK（25℃，F#1.0）"
+              ],
+              [
+                "波段 / 帧频",
+                "8–14µm / 50Hz"
+              ],
+              [
+                "物镜焦距",
+                "50mm"
+              ],
+              [
+                "显示屏",
+                "0.39 英寸 OLED，1024×768"
+              ],
+              [
+                "电子变倍",
+                "1× / 2× / 4× / 8×"
+              ],
+              [
+                "图像极性",
+                "白热 / 黑热 / 红热 / 融合 / 绿热 / 彩虹"
+              ],
+              [
+                "分划",
+                "十字分划，红 / 绿 / 黑 / 白 / 蓝五色；A–G 七组用户分划，各自校正保存"
+              ],
+              [
+                "抗冲击",
+                "7.62 / 5.56 制式弹各 3000 发"
+              ],
+              [
+                "拍摄与存储",
+                "支持拍照录像与机内回放；64GB 存储，可格式化"
+              ],
+              [
+                "无线与升级",
+                "Wi-Fi；支持固件在线升级"
+              ],
+              [
+                "辅助功能",
+                "热点追踪、画中画、盲元修正、电子罗盘（含校准）、图像增强"
+              ],
+              [
+                "亮度 / 对比度",
+                "图像亮度、对比度、屏幕亮度各 1–10 档"
+              ],
+              [
+                "电池 / 续航",
+                "18650×2，25℃ 连续工作 >9 小时，输出 4.2V"
+              ],
+              [
+                "接口",
+                "航空插头：外供电、通信、刷机、图片视频导出"
+              ],
+              [
+                "工作 / 存储温度",
+                "-30~+55℃ / -40~+70℃"
+              ],
+              [
+                "开机时间",
+                "<10 秒"
+              ],
+              [
+                "菜单语言",
+                "英语"
+              ]
+            ]
+    },
     image: "GB-001.jpg?v=2"
   },
   {
@@ -27,6 +199,144 @@ window.GUNBASE_PRODUCTS = [
     price: 0,
     moq: "",
     specs: { en: "Uncooled VOx detector | 35mm / 50mm objective | OLED display | Pseudo-color modes | Picture-in-picture | Hotspot tracking | 18650 battery, up to 24h standby | IP67", zh: "红外夜视仪是一款轻便的多功能、多用途热成像仪。配有12um 384*288非制冷氧化钒探测器，采用有挡片刷新技术，具有高敏度、高刷新率、高稳定性的特点。同时采用低功耗电路设计，使设备待机时间长达24小时。可全天候全场景成像侦查，适用于自然界观察、户外狩猎、户外探险、安保防盗、作战侦察、夜间巡逻等多种场合。\n主要功能: 超长待机24h；采用有挡片技术；防误触设计；多种伪彩色模式；射表：快速对准场景中的目标物体；画中画：捕获十字光标中心周围的局部图像，将局部图像放大叠加显示在主预览界面上，便于看清关键图像的细节；电子放大功能；坏点校正：修复图像坏点及调节图像显示效果；热点追踪：对场景中的最高温度点进行实时追踪，画面中以图标追踪显示场景中的最高温点\n【非制冷红外探测器】\n分辨率: 384x288/12um\n探测器类型: 非制冷氧化钒探测器\n工作波段/帧频: 8-14um/50Hz\n【镜头参数】\n焦距: 35mm/F1.0\n视场角: 7.5°x5.7°（±5%）\nOLED: 0.39in（彩色）1024x768\n视觉放大: 2.36-18.88\n【图像】\n电子放大: x1、x2、x4、x8\n伪彩色: 白热、黑热、红热、融合、彩虹、铁红\n坏点修复: 支持\n射表: 支持\n画中画: 支持\n热点追踪: 支持\n图像模式: 识别、丛林\n视频输出: 支持PAL制\n【电源】\n电池类型: 18650（2节）\n工作时间: ≥24h（常温）\n【作用距离】\n探测距离: 1750m\n【接口】\n电气接口: TYPE-C接口5V/2A\n【环境适应】\n工作温度: 温度范围 -20℃～60℃\n存储温度: 温度范围 -20℃～65℃\n防护等级: IP67\n【物理特性】\n重量（不含电池）: ＜535g\n【机械特性】\n冲击: 750G/1ms" },
+    features: {
+      en: [
+              "384x288 @ 12 um uncooled VOx core with shutter refresh, so the image stays clean instead of drifting",
+              "35 mm F1.0 lens, 7.5 x 5.7 degree field of view, detection range up to 1750 m",
+              "0.39-inch 1024x768 OLED, 2.36-18.88x visual magnification plus 1x-8x digital zoom",
+              "Six palettes, picture-in-picture, ballistic table overlay and hotspot tracking: scan wide, then look close",
+              "Two 18650 cells give 24 h of standby at room temperature, a full night watch without a battery swap",
+              "IP67 sealed and under 535 g: handheld or mounted",
+              "Anti-mistouch layout and defective-pixel correction; starts and runs at -20 C"
+            ],
+      zh: [
+              "384×288@12µm 非制冷氧化钒 + 挡片刷新，画面干净不漂",
+              "35mm F1.0 镜头，视场 7.5°×5.7°，探测距离可达 1750m",
+              "0.39 英寸 1024×768 OLED，视觉放大 2.36–18.88×，另有 1×–8× 电子变倍",
+              "六种伪彩 + 画中画 + 射表 + 热点追踪，先扫面再凑近看细节",
+              "双 18650 供电，常温待机 24 小时，通宵值守不用换电",
+              "IP67 防尘防水，机身 <535g，手持或上架都合适",
+              "防误触设计 + 坏点校正，−20℃ 也能正常开机工作"
+            ]
+    },
+    specTable: {
+      en: [
+              [
+                "Detector",
+                "384 x 288 @ 12 um uncooled VOx, shutter refresh"
+              ],
+              [
+                "Lens",
+                "35 mm, F1.0"
+              ],
+              [
+                "Field of view",
+                "7.5 x 5.7 deg (+/-5%)"
+              ],
+              [
+                "Display",
+                "0.39 inch colour OLED, 1024 x 768"
+              ],
+              [
+                "Magnification",
+                "2.36-18.88x visual; digital zoom 1x / 2x / 4x / 8x"
+              ],
+              [
+                "Palettes",
+                "White hot / black hot / red hot / fusion / rainbow / iron red"
+              ],
+              [
+                "Detection range",
+                "1750 m"
+              ],
+              [
+                "Battery",
+                "2 x 18650"
+              ],
+              [
+                "Runtime",
+                ">= 24 h standby at room temperature"
+              ],
+              [
+                "Interface",
+                "USB Type-C, 5 V / 2 A; PAL video out"
+              ],
+              [
+                "Ingress protection",
+                "IP67"
+              ],
+              [
+                "Weight",
+                "< 535 g (without battery)"
+              ],
+              [
+                "Shock",
+                "750 G / 1 ms"
+              ],
+              [
+                "Operating / storage temp",
+                "-20 to 60 C / -20 to 65 C"
+              ]
+            ],
+      zh: [
+              [
+                "探测器",
+                "384×288@12µm 非制冷氧化钒，带挡片刷新"
+              ],
+              [
+                "镜头",
+                "35mm，F1.0"
+              ],
+              [
+                "视场角",
+                "7.5°×5.7°（±5%）"
+              ],
+              [
+                "显示屏",
+                "0.39 英寸 OLED 彩色，1024×768"
+              ],
+              [
+                "放大倍率",
+                "视觉放大 2.36–18.88×；电子变倍 1× / 2× / 4× / 8×"
+              ],
+              [
+                "伪彩模式",
+                "白热 / 黑热 / 红热 / 融合 / 彩虹 / 铁红"
+              ],
+              [
+                "探测距离",
+                "1750m"
+              ],
+              [
+                "电池",
+                "18650 ×2"
+              ],
+              [
+                "续航",
+                "常温待机 ≥24 小时"
+              ],
+              [
+                "接口",
+                "USB Type-C，5V/2A；视频输出 PAL"
+              ],
+              [
+                "防护等级",
+                "IP67"
+              ],
+              [
+                "重量",
+                "<535g（不含电池）"
+              ],
+              [
+                "抗冲击",
+                "750G / 1ms"
+              ],
+              [
+                "工作 / 存储温度",
+                "-20~60℃ / -20~65℃"
+              ]
+            ]
+    },
     image: "GB-002.jpg"
   },
   {

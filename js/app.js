@@ -62,6 +62,21 @@
     if (lang === "zh" || lang === "zh-TW") return obj.en || "";
     return "";  // pt/fr/ar/hi/es: primary name is already English, no duplicate subline
   }
+  // Structured detail fields ({en:[], zh:[]} or {en:[[k,v]], zh:[[k,v]]}).
+  // Spanish / Portuguese / French / Arabic / Hindi reuse the English record.
+  function pickLangField(p, field) {
+    var src = p[field];
+    if (!src) return null;
+    var out;
+    if (lang === "zh") out = src.zh || src.en;
+    else if (lang === "zh-TW") {
+      var zh = src.zh || src.en;
+      out = Array.isArray(zh)
+        ? zh.map(function (r) { return Array.isArray(r) ? [toHant(r[0]), toHant(r[1])] : toHant(r); })
+        : (typeof zh === "string" ? toHant(zh) : zh);
+    } else out = src[lang] || src.en;
+    return out || null;
+  }
   function langMeta() {
     return LANGS.filter(function (x) { return x.id === lang; })[0] || LANGS[0];
   }
@@ -540,29 +555,51 @@
     var media = imgSrc(p)
       ? '<img class="gb-main" src="' + esc(imgSrc(p)) + '" alt="' + esc(catLabel(p.category) + " — " + loc(p.name)) + '" onerror="gbImgErr(this)" />'
       : '<div class="detail__ph">' + crosshairSVG(120) + '</div>';
+    // Structured records (features + specTable) are hand-extracted from the
+    // source document: one row per spec, one bullet per feature. Products
+    // without them fall back to the old key-specs paragraph.
+    var feat = pickLangField(p, "features");
+    var tbl = pickLangField(p, "specTable");
+    var featHtml = (feat && feat.length)
+      ? '<div class="detail__block"><h4>' + t("detail_highlights") + '</h4><ul class="featlist">' +
+        feat.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>'
+      : "";
+    var tblHtml = (tbl && tbl.length)
+      ? '<div class="detail__block"><h4>' + t("detail_specs") + '</h4><table class="spectbl"><tbody>' +
+        tbl.map(function (r) {
+          return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
+        }).join("") + '</tbody></table></div>'
+      : "";
     var enSpec = (p.specs && p.specs.en) ? p.specs.en : "";
     var zhSpec = (p.specs && p.specs.zh)
       ? (lang === "zh-TW" ? toHant(p.specs.zh) : p.specs.zh) : "";
     var specHtml = "";
-    if (enSpec) {
-      specHtml += '<div class="detail__spec"><h4>' + t("field_specs") + " / " + t("specs_key") + '</h4><p>' +
-        esc(enSpec).replace(/\|/g, " · ") + '</p></div>';
-    }
-    if (zhSpec) {
-      specHtml += '<div class="detail__spec"><h4>' + t("specs_zh_full") + '</h4><p class="detail__spec_zh">' +
-        esc(zhSpec).replace(/\n/g, "<br>") + '</p></div>';
+    if (!tblHtml) {
+      if (enSpec) {
+        specHtml += '<div class="detail__block"><h4>' + t("field_specs") + " / " + t("specs_key") + '</h4><p>' +
+          esc(enSpec).replace(/\|/g, " · ") + '</p></div>';
+      }
+      if (zhSpec) {
+        specHtml += '<div class="detail__block"><h4>' + t("specs_zh_full") + '</h4><p class="detail__spec_zh">' +
+          esc(zhSpec).replace(/\n/g, "<br>") + '</p></div>';
+      }
     }
     body.innerHTML =
+      '<div class="detail">' +
       '<div class="detail__media">' + media + galleryHtml(p, "gb-thumbs--detail") + wmHtml(p) + '<span class="card__cat">' + esc(catLabel(p.category)) + '</span></div>' +
       '<div class="detail__info">' +
         '<h3 class="detail__name">' + esc(loc(p.name)) +
           (sub(p.name) ? '<span class="card__name_zh">' + esc(sub(p.name)) + '</span>' : "") + '</h3>' +
         '<div class="detail__sku">' + t("field_sku") + ": " + esc(p.sku) + "　·　" + t("field_moq") + ": " + (p.moq || "—") + '</div>' +
         (loc(p.desc) ? '<p class="detail__desc">' + esc(loc(p.desc)) + '</p>' : '') +
-        pricingBlock(p) +
+        featHtml +
+        tblHtml +
         specHtml +
+        pricingBlock(p) +
         '<button class="btn" data-add="' + esc(p.id) + '" style="margin-top:16px">' + t("add_to_inquiry") + '</button>' +
+      '</div>' +
       '</div>';
+    body.scrollTop = 0;
     var addBtn = body.querySelector('[data-add]');
     if (addBtn) addBtn.onclick = function () { addToCart(p.id); closeDetail(); };
     bindGallery(body);
