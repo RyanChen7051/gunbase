@@ -92,7 +92,8 @@
     var partnerScopes = window.GUNBASE_PARTNER_SCOPES || [];  // partner-supplied optics catalog
     var smartGlasses = window.GUNBASE_SMART_GLASSES || [];    // partner-supplied smart eyewear
     var thermal = window.GUNBASE_THERMAL || [];              // thermal imaging (new category)
-    return base.concat(soon).concat(extra).concat(others).concat(partnerScopes).concat(smartGlasses).concat(thermal);
+    var mounts = window.GUNBASE_MOUNTS || [];                 // optional mounts (from S213 manual)
+    return base.concat(soon).concat(extra).concat(others).concat(partnerScopes).concat(smartGlasses).concat(thermal).concat(mounts);
   }
   function catLabel(id) {
     var c = CATS.filter(function (x) { return x.id === id; })[0];
