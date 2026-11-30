@@ -23,6 +23,13 @@
   var SGROUPS = window.GUNBASE_SERIES_GROUPS || [];
   var SERIES_CATS = { accessories: true };
   function seriesOf(catId) { return SERIES_CATS[catId] ? SERIES : []; }
+  // Old "#accessories/ak" links predate the family split, so they resolve to
+  // the classic 7.62x39 branch instead of dying on an unknown id.
+  var SERIES_ALIAS = { ak: "ak47" };
+  function normSeries(id) {
+    var key = SERIES_ALIAS[id] || id;
+    return SERIES.filter(function (s) { return s.id === key; }).length ? key : null;
+  }
   function seriesById(id) {
     return SERIES.filter(function (s) { return s.id === id; })[0] || null;
   }
@@ -534,7 +541,7 @@
   }
   function openSeries(id) {
     navPush();
-    activeSeries = seriesById(id) ? id : null;
+    activeSeries = normSeries(id);
     try {
       history.replaceState(null, "", "#" + activeCat + (activeSeries ? "/" + activeSeries : ""));
     } catch (e) {}
@@ -1263,7 +1270,7 @@
   function navRestore(s) {
     var known = CATS.filter(function (c) { return c.id === s.cat; }).length;
     activeCat = known ? s.cat : defaultCat();
-    activeSeries = seriesById(s.series) ? s.series : null;
+    activeSeries = normSeries(s.series);
     try {
       history.replaceState(null, "", activeCat
         ? "#" + activeCat + (activeSeries ? "/" + activeSeries : "")
@@ -1322,7 +1329,7 @@
     var hs = parseHash();
     if (CATS.filter(function (c) { return c.id === hs.cat; }).length) {
       activeCat = hs.cat;
-      if (seriesById(hs.series)) activeSeries = hs.series;
+      if (normSeries(hs.series)) activeSeries = normSeries(hs.series);
     }
     applyI18n();
     renderTabs();
@@ -1413,7 +1420,7 @@
       var h = parseHash();
       if (!h.cat) return;
       if (!CATS.filter(function (c) { return c.id === h.cat; }).length) return;
-      var sid = seriesById(h.series) ? h.series : null;
+      var sid = normSeries(h.series);
       if (h.cat === activeCat && sid === activeSeries) return;
       navPush();
       activeCat = h.cat;

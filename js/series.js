@@ -29,32 +29,89 @@ window.GUNBASE_SERIES_GROUPS = [
    `parts: "<setId>"` on a series points here; the shelf then renders one
    titled group per assembly. Item ids map to `pr_<id>` in i18n-series.js.
    --------------------------------------------------------------------- */
-window.GUNBASE_PARTSETS = {
-  ar: {
-    groups: [
-      { key: "pg_upper", items: [
-        "upper", "barrel", "barrel_nut", "gas_block", "gas_tube",
-        "muzzle", "handguard", "charging_handle", "port_cover", "forward_assist"
-      ] },
-      { key: "pg_bcg", items: [
-        "bcg", "bolt", "firing_pin", "cam_pin", "extractor", "ejector"
-      ] },
-      { key: "pg_lower", items: [
-        "lower", "trigger", "safety", "mag_catch", "bolt_catch",
-        "grip", "buffer_tube", "buffer", "stock", "lpk"
-      ] },
-      { key: "pg_feed", items: [
-        "magazine", "sling_mount"
-      ] }
-    ]
+window.GUNBASE_PARTSETS = (function () {
+  // Parts that fit essentially every AK generation, so they live in one
+  // shared group instead of being repeated under each branch.
+  var AK_COMMON = [
+    "dust_cover", "recoil_spring", "trigger", "safety",
+    "mag_catch", "grip", "sling_mount", "cleaning_kit"
+  ];
+  // The AK-12 already ships a railed top cover and an ambidextrous selector,
+  // so listing the plain versions beside them would show the same part twice.
+  var AK_COMMON_AK12 = AK_COMMON.filter(function (k) {
+    return k !== "dust_cover" && k !== "safety";
+  });
+  function akSet(core, common) {
+    return {
+      groups: [
+        { key: "pg_ak_core", items: core },
+        { key: "pg_ak_common", items: common || AK_COMMON }
+      ]
+    };
   }
-};
+  return {
+    ar: {
+      groups: [
+        { key: "pg_upper", items: [
+          "upper", "barrel", "barrel_nut", "gas_block", "gas_tube",
+          "muzzle", "handguard", "charging_handle", "port_cover", "forward_assist"
+        ] },
+        { key: "pg_bcg", items: [
+          "bcg", "bolt", "firing_pin", "cam_pin", "extractor", "ejector"
+        ] },
+        { key: "pg_lower", items: [
+          "lower", "trigger", "safety", "mag_catch", "bolt_catch",
+          "grip", "buffer_tube", "buffer", "stock", "lpk"
+        ] },
+        { key: "pg_feed", items: [
+          "magazine", "sling_mount"
+        ] }
+      ]
+    },
+    // 7.62x39, milled Type 3 through stamped AKM and its clones (Type 56,
+    // M70, WASR, AMD-65).
+    ak47: akSet([
+      "barrel", "receiver", "carrier", "bolt", "firing_pin", "extractor",
+      "gas_block", "gas_tube", "gas_piston", "magazine", "muzzle", "handguard", "stock"
+    ]),
+    // 5.45x39 with the long two-chamber brake; AKS-74U shares the caliber
+    // but takes the short handguard and the side-folding triangle stock.
+    ak74: akSet([
+      "barrel", "receiver", "carrier", "bolt", "firing_pin", "extractor",
+      "gas_block", "gas_tube", "gas_piston", "magazine", "muzzle_brake",
+      "handguard", "folding_stock"
+    ]),
+    // Export family in 5.56 / 5.45 / 7.62 with polymer furniture and the
+    // 4.5 mm side-folding telescoping stock.
+    ak100: akSet([
+      "barrel", "receiver", "carrier", "bolt", "firing_pin", "extractor",
+      "gas_block", "gas_tube", "magazine", "muzzle", "handguard", "telescoping_stock"
+    ]),
+    // Current Russian issue: railed top cover, M-LOK handguard, ambi safety.
+    ak12: akSet([
+      "barrel", "receiver", "carrier", "bolt", "firing_pin", "extractor",
+      "gas_block", "gas_tube", "magazine", "muzzle", "handguard",
+      "telescoping_stock", "rail_dust_cover", "ambi_safety"
+    ], AK_COMMON_AK12),
+    // Squad automatic: long barrel, bipod and the 40/45-round magazine.
+    rpk: akSet([
+      "barrel", "receiver", "carrier", "bolt", "firing_pin", "extractor",
+      "gas_block", "gas_tube", "gas_piston", "extended_mag", "bipod", "stock"
+    ])
+  };
+})();
 
 window.GUNBASE_SERIES = [
   /* ---------- rifle platforms ---------- */
   { id: "ar15",   group: "rifle", parts: "ar", name: { en: "AR-15 / M4",              zh: "AR-15 / M4 系列" },        aka: "AR-15 · M4 · M16 · AR9" },
   { id: "ar10",   group: "rifle", parts: "ar", name: { en: "AR-10 / LR-308",          zh: "AR-10 / LR-308 系列" },    aka: "AR-10 · LR-308 · SR-25" },
-  { id: "ak",     group: "rifle", name: { en: "AK Series",               zh: "AK 系列" },                aka: "AK-47 · AKM · AK-74 · AK-12 · RPK" },
+  /* The AK family is split by generation: parts do not interchange between a
+     7.62x39 AKM, a 5.45x39 AK-74 and an AK-12, so each branch gets its own
+     shelf instead of one vague "AK" card. */
+  { id: "ak47",   group: "rifle", parts: "ak47", name: { en: "AK-47 / AKM",   zh: "AK-47 / AKM 系列" },  aka: "AK-47 · AKM · AKMS · Type 56 · M70 · WASR-10 · AMD-65" },
+  { id: "ak74",   group: "rifle", parts: "ak74", name: { en: "AK-74 / AKS-74U", zh: "AK-74 / AKS-74U 系列" }, aka: "AK-74 · AKS-74 · AKS-74U · AK-74M" },
+  { id: "ak100",  group: "rifle", parts: "ak100", name: { en: "AK-100 Series", zh: "AK-100 系列" },      aka: "AK-101 · AK-102 · AK-103 · AK-104 · AK-105" },
+  { id: "ak12",   group: "rifle", parts: "ak12", name: { en: "AK-12 / AK-15",  zh: "AK-12 / AK-15 系列" }, aka: "AK-12 · AK-12K · AK-15 · AK-19" },
   { id: "hk416",  group: "rifle", name: { en: "HK416 / HK417",           zh: "HK416 / HK417 系列" },     aka: "HK416 · HK417 · MR556" },
   { id: "scar",   group: "rifle", name: { en: "FN SCAR",                 zh: "FN SCAR 系列" },           aka: "SCAR-L · SCAR-H · 16S · 17S" },
   { id: "mcx",    group: "rifle", name: { en: "SIG MCX / SPEAR",         zh: "SIG MCX / SPEAR 系列" },   aka: "MCX · Virtus · SPEAR-LT" },
@@ -98,6 +155,7 @@ window.GUNBASE_SERIES = [
   { id: "m249",   group: "mg",    name: { en: "M249 / Minimi",           zh: "M249 / Minimi 系列" },     aka: "M249 · Minimi · M249S" },
   { id: "m240",   group: "mg",    name: { en: "M240 / MAG",              zh: "M240 / MAG 系列" },        aka: "M240B · M240L · MAG 58" },
   { id: "pkm",    group: "mg",    name: { en: "PKM",                     zh: "PKM 系列" },               aka: "PKM · PKP Pecheneg · PK" },
+  { id: "rpk",    group: "mg",    parts: "rpk", name: { en: "RPK / RPK-74", zh: "RPK / RPK-74 系列" },    aka: "RPK · RPK-74 · RPK-16" },
   { id: "m60",    group: "mg",    name: { en: "M60",                     zh: "M60 系列" },               aka: "M60 · M60E4 · M60E6" },
 
   /* ---------- pistol platforms (top market shares + requested brands) ---------- */
