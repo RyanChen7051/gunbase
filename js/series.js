@@ -243,7 +243,7 @@ window.GUNBASE_PARTSETS = (function () {
         "receiver", "barrel", "bolt_body", "bolt_head", "bolt_handle",
         "extractor", "ejector", "firing_pin"
       ]),
-      g("pg_lower", ["trigger", "bottom_metal", "magazine", "recoil_lug"]),
+      g("pg_trigger_metal", ["trigger", "bottom_metal", "magazine", "recoil_lug"]),
       g("pg_stock", ["stock", "picatinny_rail", "muzzle_brake", "sling_mount"])
     ]),
     // AI: chassis rifle with folding stock and AW-pattern box magazine.
@@ -252,7 +252,7 @@ window.GUNBASE_PARTSETS = (function () {
         "receiver", "barrel", "bolt_body", "bolt_head", "bolt_handle",
         "extractor", "firing_pin"
       ]),
-      g("pg_lower", ["trigger", "magazine", "picatinny_rail"]),
+      g("pg_trigger_mag", ["trigger", "magazine", "picatinny_rail"]),
       g("pg_stock", ["chassis", "folding_stock", "muzzle_brake", "sling_mount"])
     ]),
     // Barrett M82/M107 is short-recoil semi-auto, not bolt action: barrel
@@ -268,7 +268,7 @@ window.GUNBASE_PARTSETS = (function () {
         "receiver", "barrel", "bolt_body", "bolt_head", "bolt_handle",
         "extractor", "firing_pin"
       ]),
-      g("pg_lower", ["trigger", "magazine", "picatinny_rail"]),
+      g("pg_trigger_mag", ["trigger", "magazine", "picatinny_rail"]),
       g("pg_stock", ["stock", "folding_stock", "muzzle_brake", "bipod"])
     ]),
     // Tikka T3x: light sporter, single-stack magazine, recoil lug in the stock.
@@ -277,7 +277,7 @@ window.GUNBASE_PARTSETS = (function () {
         "receiver", "barrel", "bolt_body", "bolt_head", "bolt_handle",
         "extractor", "firing_pin"
       ]),
-      g("pg_lower", ["trigger", "magazine", "recoil_lug"]),
+      g("pg_trigger_mag", ["trigger", "magazine", "recoil_lug"]),
       g("pg_stock", ["stock", "picatinny_rail", "muzzle_brake", "sling_mount"])
     ]),
     // Ruger Precision: chassis rifle that takes AR grips and stocks.
@@ -286,7 +286,7 @@ window.GUNBASE_PARTSETS = (function () {
         "receiver", "barrel", "bolt_body", "bolt_head", "bolt_handle",
         "extractor", "firing_pin"
       ]),
-      g("pg_lower", ["trigger", "magazine", "picatinny_rail"]),
+      g("pg_trigger_mag", ["trigger", "magazine", "picatinny_rail"]),
       g("pg_stock", ["chassis", "folding_stock", "grip", "muzzle_brake", "bipod"])
     ]),
 
