@@ -4,9 +4,58 @@
 (function () {
   "use strict";
   var I18N = window.I18N;
-  var lang = window.GUNBASE_STORE.getItem("gunbase_lang") || "en";
+  var LANGS = window.GUNBASE_LANGS;
+  var lang = (function () {
+    var v = window.GUNBASE_STORE.getItem("gunbase_lang") || "en";
+    return LANGS.filter(function (x) { return x.id === v; }).length ? v : "en";
+  })();
   function t(k){ return (I18N[lang]&&I18N[lang][k])||(I18N.en&&I18N.en[k])||k; }
   function $(s){ return document.querySelector(s); }
+  function langMeta(){ return LANGS.filter(function (x) { return x.id === lang; })[0] || LANGS[0]; }
+  function closeLangMenu(){
+    var pick = $("#langPick"); if (pick) pick.classList.remove("is-open");
+    var btn = $("#langBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
+    var menu = $("#langMenu"); if (menu) menu.setAttribute("aria-hidden", "true");
+  }
+  function renderLangUI(){
+    var meta = langMeta(), code = $("#langCode");
+    if (code) code.textContent = meta.label;
+    var btn = $("#langBtn"); if (btn) btn.setAttribute("aria-label", t("lang_label"));
+    var menu = $("#langMenu"); if (!menu) return;
+    menu.innerHTML = "";
+    LANGS.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "langpick__opt" + (m.id === lang ? " is-active" : "");
+      b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", m.id === lang ? "true" : "false");
+      var strong = document.createElement("b"); strong.setAttribute("dir", "auto"); strong.textContent = m.label;
+      var span = document.createElement("span"); span.setAttribute("dir", "auto"); span.textContent = m.name;
+      var tick = document.createElement("i"); tick.className = "tick"; tick.textContent = "✓";
+      b.appendChild(strong); b.appendChild(span); b.appendChild(tick);
+      b.onclick = function () { setLang(m.id); };
+      menu.appendChild(b);
+    });
+  }
+  function setLang(l){
+    if (!LANGS.filter(function (x) { return x.id === l; }).length) return;
+    lang = l;
+    window.GUNBASE_STORE.setItem("gunbase_lang", l);
+    closeLangMenu(); applyI18n(); renderPreview();
+  }
+  function bindLangPicker(){
+    var btn = $("#langBtn"), pick = $("#langPick"), menu = $("#langMenu");
+    if (!btn || !pick || !menu) return;
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var open = !pick.classList.contains("is-open");
+      pick.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      menu.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+    document.addEventListener("click", function (e) { if (!pick.contains(e.target)) closeLangMenu(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLangMenu(); });
+  }
 
   // header keyword matcher
   function matchHeader(h) {
@@ -14,6 +63,9 @@
     if (!h) return null;
     if (h.indexOf("id") !== -1 && h.length <= 4) return "id";
     if (h.indexOf("category") !== -1 || h === "cat") return "category";
+    // Platform family for Firearm Parts rows (ar15 / ak / glock …), so an
+    // uploaded parts sheet lands inside the right series instead of the wall.
+    if (h.indexOf("series") !== -1 || h.indexOf("family") !== -1 || h.indexOf("platform") !== -1) return "series";
     if (h.indexOf("sku") !== -1) return "sku";
     if (h.indexOf("image") !== -1 || h.indexOf("img") !== -1 || h.indexOf("url") !== -1 || h.indexOf("pic") !== -1) return "image";
     if (h.indexOf("spec") !== -1 && h.indexOf("zh") !== -1) return "specs_zh";
@@ -110,8 +162,8 @@
   }
 
   function downloadTemplate() {
-    var headers = ["id","category","name_en","name_zh","sku","desc_en","desc_zh","price","moq","specs_en","specs_zh","image"];
-    var example = ["GB-SC-001","scopes","1-6x24 LPVO Scope","1-6x24 战术变倍镜","GB-SC-001","FPP illum reticle.","第一焦平面照明分划。",289,20,"30mm tube","30mm 镜管","https://..."];
+    var headers = ["id","category","series","name_en","name_zh","sku","desc_en","desc_zh","price","moq","specs_en","specs_zh","image"];
+    var example = ["GB-AR-001","accessories","ar15","AR-15 16\" Barrel","AR-15 16 英寸枪管","GB-AR-001","4150 CMV, 1:7 twist, mid-length gas.","4150 钢，1:7 缠距，中长气动。",129,20,"16 in · 1/2x28","16 英寸 · 1/2x28","https://..."];
     var ws = XLSX.utils.aoa_to_sheet([headers, example]);
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "products");
@@ -120,12 +172,17 @@
 
   function applyI18n() {
     document.querySelectorAll("[data-i18n]").forEach(function (el){ el.textContent = t(el.getAttribute("data-i18n")); });
-    document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
+    var meta = langMeta(), root = document.documentElement;
+    root.lang = meta.html;
+    root.dir = meta.dir || "ltr";
+    root.setAttribute("data-gb-lang", lang);
+    if (document.body) document.body.classList.toggle("is-rtl", meta.dir === "rtl");
+    renderLangUI();
   }
 
   function init() {
     applyI18n();
-    $("#langBtn").onclick = function () { lang = (lang === "en" ? "zh" : "en"); window.GUNBASE_STORE.setItem("gunbase_lang", lang); applyI18n(); renderPreview(); };
+    bindLangPicker();
     $("#file").onchange = function (e) { if (e.target.files[0]) parseFile(e.target.files[0]); };
     $("#dlJs").onclick = downloadJs;
     $("#preview").onclick = savePreview;

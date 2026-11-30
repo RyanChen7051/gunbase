@@ -1,6 +1,6 @@
 // =====================================================================
 // GunBase 火械基地 — app.js
-// Bilingual catalog + inquiry cart + quote request (no backend).
+// 8-language catalog + inquiry cart + quote request (no backend).
 // =====================================================================
 (function () {
   "use strict";
@@ -8,17 +8,104 @@
   var CFG = window.GUNBASE_CONFIG;
   var I18N = window.I18N;
   var CATS = window.GUNBASE_CATEGORIES;
+  // Old links (#hardware) must keep working after the category was renamed.
+  var CAT_ALIAS = { hardware: "laser", metal: "mounts" };
+  function normCat(id) { return CAT_ALIAS[id] || id; }
+  // "#accessories/ar15" → { cat: "accessories", series: "ar15" }
+  function parseHash() {
+    var parts = (window.location.hash || "").replace(/^#/, "").split("/");
+    return { cat: normCat(parts[0] || ""), series: (parts[1] || "").toLowerCase() };
+  }
+  // Platform families ("series") are a second level under Firearm Parts:
+  // buyers pick the weapon family first, then the part. A category opts in by
+  // owning a series list, so a future category can reuse the same browser.
+  var SERIES = window.GUNBASE_SERIES || [];
+  var SGROUPS = window.GUNBASE_SERIES_GROUPS || [];
+  var SERIES_CATS = { accessories: true };
+  function seriesOf(catId) { return SERIES_CATS[catId] ? SERIES : []; }
+  // Old "#accessories/ak" links predate the family split, so they resolve to
+  // the classic 7.62x39 branch instead of dying on an unknown id.
+  var SERIES_ALIAS = { ak: "ak47" };
+  function normSeries(id) {
+    var key = SERIES_ALIAS[id] || id;
+    return SERIES.filter(function (s) { return s.id === key; }).length ? key : null;
+  }
+  function seriesById(id) {
+    return SERIES.filter(function (s) { return s.id === id; })[0] || null;
+  }
+  var LANGS = window.GUNBASE_LANGS;
+  var S2T = window.GUNBASE_S2T || { map: {}, words: [] };
 
   // ---------- state ----------
-  var lang = window.GUNBASE_STORE.getItem("gunbase_lang") || "en";
-  var activeCat = "all";
+  // Guard against stale / unknown values stored by older builds.
+  var lang = (function () {
+    var v = window.GUNBASE_STORE.getItem("gunbase_lang") || "en";
+    return LANGS.filter(function (x) { return x.id === v; }).length ? v : "en";
+  })();
+  // No "All Products" view: visitors always browse one category at a time.
+  // Start on the first category that actually has products.
+  function defaultCat() {
+    var counts = {};
+    getProducts().forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
+    var first = CATS.filter(function (c) { return counts[c.id]; })[0];
+    return first ? first.id : (CATS[0] ? CATS[0].id : "scopes");
+  }
+  var activeCat = defaultCat();
+  var activeSeries = null;          // null = series wall, otherwise a series id
   var searchTerm = "";
   var cart = loadCart();            // [{id, qty}]
   var lastInquiry = null;           // for modal email / print
 
   // ---------- helpers ----------
   function t(key) {
-    return (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]) || key;
+    // The series browser keeps its copy in a separate, small dictionary
+    // (js/i18n-series.js) so the main one does not grow for one feature.
+    var SG = window.I18N_SG || {};
+    return (I18N[lang] && I18N[lang][key]) || (SG[lang] && SG[lang][key]) ||
+           (I18N.en && I18N.en[key]) || (SG.en && SG.en[key]) || key;
+  }
+  // Product data carries only en / zh fields. pt / fr / ar / hi (and Spanish)
+  // fall back to English; Traditional Chinese renders the Simplified source
+  // through a character map, so no product record needs to be duplicated.
+  var PH = {}, PH_KEYS = [];
+  (S2T.words || []).forEach(function (w) { PH[w[0]] = w[1]; PH_KEYS.push(w[0]); });
+  PH_KEYS.sort(function (a, b) { return b.length - a.length; });   // longest match first
+  var PH_RE = PH_KEYS.length ? new RegExp(PH_KEYS.join("|"), "g") : null;
+  function toHant(x) {
+    x = String(x == null ? "" : x);
+    if (PH_RE) x = x.replace(PH_RE, function (m) { return PH[m]; });
+    return x.replace(/[\u3400-\u9fff]/g, function (c) { return S2T.map[c] || c; });
+  }
+  function loc(obj) {
+    if (obj == null) return "";
+    if (typeof obj === "string") return obj;
+    if (obj[lang]) return obj[lang];
+    if (lang === "zh-TW") return toHant(obj.zh || obj.en || "");
+    return obj.en || obj.zh || "";
+  }
+  function sub(obj) {
+    if (!obj) return "";
+    if (lang === "en") return obj.zh || "";
+    if (lang === "zh" || lang === "zh-TW") return obj.en || "";
+    return "";  // pt/fr/ar/hi/es: primary name is already English, no duplicate subline
+  }
+  // Structured detail fields ({en:[], zh:[]} or {en:[[k,v]], zh:[[k,v]]}).
+  // Spanish / Portuguese / French / Arabic / Hindi reuse the English record.
+  function pickLangField(p, field) {
+    var src = p[field];
+    if (!src) return null;
+    var out;
+    if (lang === "zh") out = src.zh || src.en;
+    else if (lang === "zh-TW") {
+      var zh = src.zh || src.en;
+      out = Array.isArray(zh)
+        ? zh.map(function (r) { return Array.isArray(r) ? [toHant(r[0]), toHant(r[1])] : toHant(r); })
+        : (typeof zh === "string" ? toHant(zh) : zh);
+    } else out = src[lang] || src.en;
+    return out || null;
+  }
+  function langMeta() {
+    return LANGS.filter(function (x) { return x.id === lang; })[0] || LANGS[0];
   }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -29,11 +116,22 @@
     var soon = window.GUNBASE_COMING_SOON || [];
     var extra = window.GUNBASE_SCOPE_SWITCH || [];   // standalone docs (e.g. Scope Switch)
     var others = window.GUNBASE_OTHER_PRODUCTS || []; // partner-supplied / other products
-    return base.concat(soon).concat(extra).concat(others);
+    var partnerScopes = window.GUNBASE_PARTNER_SCOPES || [];  // partner-supplied optics catalog
+    var smartGlasses = window.GUNBASE_SMART_GLASSES || [];    // partner-supplied smart eyewear
+    var thermal = window.GUNBASE_THERMAL || [];              // thermal imaging (new category)
+    var mounts = window.GUNBASE_MOUNTS || [];                 // optional mounts (from S213 manual)
+    return base.concat(soon).concat(extra).concat(others).concat(partnerScopes).concat(smartGlasses).concat(thermal).concat(mounts);
   }
   function catLabel(id) {
     var c = CATS.filter(function (x) { return x.id === id; })[0];
     return c ? t(c.key) : id;
+  }
+  // Badges sit on a narrow strip over the product photo, so categories with a
+  // long full name carry a short label for that spot only.
+  function catShort(id) {
+    var c = CATS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return id;
+    return c.shortKey ? t(c.shortKey) : t(c.key);
   }
   // Inject machine-readable Product schema for all real (non-placeholder) items.
   // Google's JS renderer picks this up; helps product-level rich results.
@@ -41,7 +139,10 @@
     try {
       var base = (window.GUNBASE_PRODUCTS || [])
         .concat(window.GUNBASE_SCOPE_SWITCH || [])
-        .concat(window.GUNBASE_OTHER_PRODUCTS || []);
+        .concat(window.GUNBASE_OTHER_PRODUCTS || [])
+        .concat(window.GUNBASE_PARTNER_SCOPES || [])
+        .concat(window.GUNBASE_SMART_GLASSES || [])
+        .concat(window.GUNBASE_THERMAL || []);
       var nodes = base.map(function (p) {
         var data = {
           "@context": "https://schema.org",
@@ -53,7 +154,12 @@
           "sku": p.sku,
           "description": (p.desc && (p.desc.en || p.desc.zh)) ? (p.desc.en || p.desc.zh) : (p.name.en + " — " + catLabel(p.category))
         };
-        if (p.image) data.image = (p.image.indexOf("http") === 0 ? p.image : "https://gunbase-optics.com/" + p.image);
+        if (p.image) {
+          var raw = String(p.image).trim();
+          data.image = /^https?:/i.test(raw)
+            ? raw
+            : "https://gunbase-optics.com/" + (raw.indexOf("/") !== -1 ? raw : "images/" + raw);
+        }
         return data;
       });
       if (!nodes.length) return;
@@ -64,8 +170,12 @@
     } catch (e) {}
   }
   function loadCart() {
-    try { return JSON.parse(window.GUNBASE_STORE.getItem("gunbase_cart")) || []; }
-    catch (e) { return []; }
+    try {
+      var raw = JSON.parse(window.GUNBASE_STORE.getItem("gunbase_cart")) || [];
+      // Drop IDs that are no longer in the catalog (e.g. discontinued SKUs)
+      // so an old saved cart can never break the inquiry form.
+      return raw.filter(function (it) { return it && it.id && !!findProduct(it.id); });
+    } catch (e) { return []; }
   }
   function saveCart() { window.GUNBASE_STORE.setItem("gunbase_cart", JSON.stringify(cart)); }
   function findProduct(id) {
@@ -94,6 +204,13 @@
     if (/^(https?:|data:|\/)/i.test(im)) return im;
     if (im.indexOf("/") !== -1) return im;
     return "images/" + im;
+  }
+  // Brand watermark for product photos. Rendered as an overlay (not burned into
+  // the JPEG) so object-fit: cover, hover zoom and the thumbnail strip can never
+  // crop or hide it. A dark plate keeps the white wordmark legible on white photos.
+  function wmHtml(p) {
+    if (!imgSrc(p)) return "";
+    return '<span class="gb-wm" aria-hidden="true"><img src="assets/logo-white.png" alt="" /></span>';
   }
   // On image load error, swap for the crosshair placeholder
   window.gbImgErr = function (img) {
@@ -135,12 +252,37 @@
   function applyI18n() {
     $all("[data-i18n]").forEach(function (el) { el.textContent = t(el.getAttribute("data-i18n")); });
     $all("[data-i18n-ph]").forEach(function (el) { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
-    document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
+    // Hero 主标题：按「·」切成独立词块。中文没有词间空格，浏览器会在任意字间折行
+    // （曾出现「戰場急 / 救 · 戰術裝備」这种断词），这里让每个板块名不可分割，
+    // 分隔点改由 CSS 的小金点绘制，整块再由 text-wrap: balance 均衡分行。
+    var heroTitle = document.querySelector('.hero .display[data-i18n="hero_title"]');
+    if (heroTitle) {
+      var heroWords = t("hero_title").split(/\s*[·・|｜]\s*/).filter(function (w) { return w.trim(); });
+      if (heroWords.length) {
+        heroTitle.textContent = "";
+        heroWords.forEach(function (w) {
+          var s = document.createElement("span");
+          s.className = "hero__word";
+          s.textContent = w.trim();
+          heroTitle.appendChild(s);
+        });
+      }
+    }
+    // Arabic needs a document-level RTL flip; lang attribute also drives the
+    // script-specific font stacks in CSS. No page reload on language change.
+    var meta = langMeta(), root = document.documentElement;
+    root.lang = meta.html;
+    root.dir = meta.dir || "ltr";
+    root.setAttribute("data-gb-lang", lang);
+    if (document.body) document.body.classList.toggle("is-rtl", meta.dir === "rtl");
+    renderLangUI();
   }
 
   function setLang(l) {
+    if (!LANGS.filter(function (x) { return x.id === l; }).length) return;
     lang = l;
     window.GUNBASE_STORE.setItem("gunbase_lang", l);
+    closeLangMenu();
     applyI18n();
     renderTabs();
     renderGrid();
@@ -150,22 +292,360 @@
     renderContact();
   }
 
-  // ---------- category tabs ----------
+  // ---------- language picker (topbar dropdown + hero shortcuts) ----------
+  function closeLangMenu() {
+    var pick = $("#langPick"); if (pick) pick.classList.remove("is-open");
+    var btn = $("#langBtn"); if (btn) btn.setAttribute("aria-expanded", "false");
+    var menu = $("#langMenu"); if (menu) menu.setAttribute("aria-hidden", "true");
+  }
+  function renderLangUI() {
+    var meta = langMeta();
+    var code = $("#langCode"); if (code) code.textContent = meta.label;
+    var btn = $("#langBtn"); if (btn) btn.setAttribute("aria-label", t("lang_label"));
+    var menu = $("#langMenu");
+    if (menu) {
+      menu.innerHTML = "";
+      LANGS.forEach(function (m) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "langpick__opt" + (m.id === lang ? " is-active" : "");
+        b.setAttribute("role", "option");
+        b.setAttribute("aria-selected", m.id === lang ? "true" : "false");
+        b.innerHTML = "<b dir=\"auto\">" + esc(m.label) + "</b><span dir=\"auto\">" + esc(m.name) + "</span><i class=\"tick\">✓</i>";
+        b.onclick = function () { setLang(m.id); };
+        menu.appendChild(b);
+      });
+    }
+    var hero = $("#heroLangs");
+    if (hero) {
+      hero.innerHTML = "";
+      LANGS.forEach(function (m) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "hero__langbtn" + (m.id === lang ? " is-active" : "");
+        b.setAttribute("aria-pressed", m.id === lang ? "true" : "false");
+        b.innerHTML = "<b dir=\"auto\">" + esc(m.label) + "</b><span dir=\"auto\">" + esc(m.name) + "</span>";
+        b.onclick = function () { setLang(m.id); };
+        hero.appendChild(b);
+      });
+    }
+  }
+  function bindLangPicker() {
+    var btn = $("#langBtn"), pick = $("#langPick"), menu = $("#langMenu");
+    if (!btn || !pick || !menu) return;
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      var open = !pick.classList.contains("is-open");
+      pick.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      menu.setAttribute("aria-hidden", open ? "false" : "true");
+    };
+    document.addEventListener("click", function (e) {
+      if (!pick.contains(e.target)) closeLangMenu();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeLangMenu();
+    });
+  }
+
+  // Rough width estimate: one CJK glyph counts 1, a Latin letter about 0.55.
+  // Above ~10 CJK-equivalents the label needs a smaller type size to stay on
+  // two lines inside the category tile.
+  function isLongCat(label) {
+    var w = 0;
+    for (var i = 0; i < label.length; i++) {
+      w += /[\u3000-\u9fff\uff00-\uffef]/.test(label.charAt(i)) ? 1 : 0.55;
+    }
+    return w > 10;
+  }
+
+  // A long CJK category name is split into two nowrap chunks, so the tile breaks
+  // at a word boundary instead of cutting 瞄准 / 镜 in half. Preference: the "、"
+  // when it already sits past the first third, otherwise the next 及 / 与 / 和.
+  function catNameHtml(label) {
+    if (!isLongCat(label)) return esc(label);
+    var cut = -1;
+    var p = label.indexOf("\u3001");
+    if (p >= 7) {
+      cut = p + 1;
+    } else if (p > 0) {
+      for (var i = 6; i < label.length - 4; i++) {
+        if ("\u53ca\u4e0e\u548c\u6216".indexOf(label.charAt(i)) > -1) { cut = i; break; }
+      }
+      if (cut < 0) cut = p + 1;
+    } else {
+      return esc(label);
+    }
+    return '<span class="nw">' + esc(label.slice(0, cut)) + "</span>" +
+           '<span class="nw">' + esc(label.slice(cut)) + "</span>";
+  }
+
+  // ---------- category explorer (no "All Products" entry) ----------
   function renderTabs() {
     var tabs = $("#tabs");
-    var items = [{ id: "all", label: t("cat_all"), desc: "" }].concat(
-      CATS.map(function (c) { return { id: c.id, label: t(c.key), desc: t(c.descKey) }; })
-    );
+    var counts = {};
+    getProducts().forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
+    // Empty categories are hidden; contact-only (Custom / OEM) always stays,
+    // and upcoming ones stay visible with a SOON badge so buyers can see the
+    // roadmap and send an inquiry before stock lands.
+    var visible = CATS.filter(function (c) { return c.contactOnly || c.upcoming || counts[c.id]; });
+    if (!visible.filter(function (c) { return c.id === activeCat; }).length) activeCat = defaultCat();
+    var cc = $("#catCount");
+    if (cc) cc.textContent = visible.length;
     tabs.innerHTML = "";
-    items.forEach(function (it) {
+    visible.forEach(function (c, i) {
+      var n = counts[c.id] || 0;
+      // A category can be browsed through platform series instead of SKUs
+      // (Firearm Parts lists weapon families, each with its own parts list).
+      var sN = seriesOf(c.id).length;
+      var badge = c.contactOnly ? t("cat_contact")
+        : (n ? n + " " + t(n === 1 ? "cat_unit_one" : "cat_unit")
+             : (sN ? sN + " " + t("sg_unit") : t("cat_soon")));
       var b = document.createElement("button");
-      b.className = "tab" + (it.id === activeCat ? " is-active" : "");
-      b.innerHTML = it.desc
-        ? it.label + "<small>" + it.desc + "</small>"
-        : it.label;
-      b.onclick = function () { activeCat = it.id; renderTabs(); renderGrid(); };
+      b.type = "button";
+      b.className = "cat" + (c.id === activeCat ? " is-active" : "");
+      b.setAttribute("aria-pressed", c.id === activeCat ? "true" : "false");
+      b.innerHTML =
+        '<span class="cat__top">' +
+          '<span class="cat__idx">' + (i < 9 ? "0" : "") + (i + 1) + "</span>" +
+          '<span class="cat__num">' + esc(badge) + "</span>" +
+        "</span>" +
+        '<span class="cat__name' + (isLongCat(t(c.key)) ? " is-long" : "") + '">' + catNameHtml(t(c.key)) + "</span>" +
+        '<span class="cat__desc">' + esc(t(c.descKey)) + "</span>" +
+        '<span class="cat__go">' + esc(t("cat_explore")) + "</span>";
+      b.onclick = function () {
+        navPush();
+        activeCat = c.id;
+        activeSeries = null;
+        if (window.location.hash) {
+          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        }
+        renderTabs();
+        renderGrid();
+        // On small screens the category wall is tall - bring results into view.
+        if (window.innerWidth < 760) {
+          var bar = $(".toolbar");
+          if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
       tabs.appendChild(b);
     });
+  }
+
+  // ---------- platform series: second level under Firearm Parts ----------
+  // An armorer buys by weapon family, not by part name: AR-15, AK, MP5, Glock.
+  // The wall lists the families; opening one shows the parts filed under it
+  // (products carry `series: "<id>"`; none are stocked yet, so the series page
+  // opens the inquiry path instead of an empty grid).
+  function seriesHit(s, q) {
+    if (!q) return true;
+    return (s.name.en + " " + s.name.zh + " " + s.aka + " " + s.id).toLowerCase().indexOf(q) !== -1;
+  }
+  function sgLabel(gid) {
+    var g = SGROUPS.filter(function (x) { return x.id === gid; })[0];
+    return g ? t(g.key) : gid;
+  }
+  function seriesCounts() {
+    var m = {};
+    getProducts().forEach(function (p) { if (p.series) m[p.series] = (m[p.series] || 0) + 1; });
+    return m;
+  }
+  function seriesCard(s, idx, counts) {
+    var n = counts[s.id] || 0;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "scard";
+    // Only a stocked family carries a count badge: 49 identical "coming soon"
+    // chips would be noise, and the wall header already says parts are being
+    // stocked. A number here is a real signal, not decoration.
+    b.innerHTML =
+      '<span class="scard__top">' +
+        '<span class="scard__idx">' + (idx < 9 ? "0" : "") + (idx + 1) + "</span>" +
+        (n ? '<span class="scard__num">' + esc(n + " " + t("cat_unit")) + "</span>" : "") +
+      "</span>" +
+      '<span class="scard__name">' + esc(loc(s.name)) + "</span>" +
+      '<span class="scard__aka">' + esc(s.aka) + "</span>" +
+      '<span class="scard__go">' + esc(t("sg_go")) + "</span>";
+    b.onclick = function () { openSeries(s.id); };
+    return b;
+  }
+  // Grouped wall. `withGroups` prints the platform headings; a search hit list
+  // is a flat run instead so it does not scatter across seven sections.
+  function appendSeriesWall(grid, list, counts, withGroups) {
+    var idx = 0;
+    var groups = withGroups ? SGROUPS : [{ id: "" }];
+    groups.forEach(function (g) {
+      var items = withGroups ? list.filter(function (x) { return x.group === g.id; }) : list;
+      if (!items.length) return;
+      if (withGroups) {
+        var head = document.createElement("div");
+        head.className = "sgrid__group";
+        head.innerHTML = '<span class="sgrid__gname">' + esc(t(g.key)) + "</span>" +
+          '<span class="sgrid__gline"></span>' +
+          '<span class="sgrid__gnum">' + items.length + "</span>";
+        grid.appendChild(head);
+      }
+      items.forEach(function (x) { grid.appendChild(seriesCard(x, idx++, counts)); });
+    });
+  }
+  function renderSeriesWall(grid) {
+    var q = (searchTerm || "").toLowerCase();
+    var list = seriesOf(activeCat).filter(function (s) { return seriesHit(s, q); });
+    grid.classList.add("is-series");
+    grid.innerHTML = "";
+    appendSeriesWall(grid, list, seriesCounts(), true);
+    return list;
+  }
+  function seriesBlock(list) {
+    var wrap = document.createElement("div");
+    wrap.className = "sgrid sgrid--inline";
+    appendSeriesWall(wrap, list, seriesCounts(), false);
+    return wrap;
+  }
+  // A family with no stocked SKU still has to answer "what can you make for
+  // this gun?". The part categories for its platform become the visible shelf,
+  // each one quoting by model, so the page never reads as an empty search.
+  function partCard(name) {
+    var d = document.createElement("div");
+    d.className = "pcard";
+    d.innerHTML = '<span class="pcard__name">' + esc(name) + "</span>" +
+      '<span class="pcard__note">' + esc(t("sg_by_model")) + "</span>";
+    return d;
+  }
+  function partGrid(names) {
+    var g = document.createElement("div");
+    g.className = "partsgrid";
+    names.forEach(function (n) { g.appendChild(partCard(n)); });
+    return g;
+  }
+  // A platform with a full parts set renders one titled shelf per assembly
+  // (upper / bolt / lower / feed). Every other platform keeps the short
+  // summary split out of sg_p_<group>.
+  function buildPartTiles(series) {
+    var set = (series && series.parts) ? (window.GUNBASE_PARTSETS || {})[series.parts] : null;
+    if (set && set.groups) {
+      var wrap = document.createElement("div");
+      wrap.className = "partsets";
+      set.groups.forEach(function (grp) {
+        var sec = document.createElement("section");
+        sec.className = "pset";
+        var h = document.createElement("h4");
+        h.className = "pset__title";
+        h.innerHTML = esc(t(grp.key)) + '<span class="pset__n">' + grp.items.length + "</span>";
+        sec.appendChild(h);
+        sec.appendChild(partGrid(grp.items.map(function (k) { return t("pr_" + k); })));
+        wrap.appendChild(sec);
+      });
+      return wrap;
+    }
+    var names = t("sg_p_" + (series ? series.group : "")).split("\u00b7")
+      .map(function (x) { return x.trim(); })
+      .filter(function (x) { return !!x; });
+    return partGrid(names);
+  }
+  function seriesInquiryMail(s) {
+    var subject = t("sg_inq_subject") + loc(s.name);
+    var body = t("sg_inq_body")
+      .replace(/\{series\}/g, loc(s.name))
+      .replace(/\{aka\}/g, s.aka);
+    return "mailto:" + CFG.sellerEmail +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  }
+  function seriesInquiryWa(s) {
+    return waLink(t("sg_inq_subject") + loc(s.name) + " / " + s.aka);
+  }
+  function openSeries(id) {
+    navPush();
+    activeSeries = normSeries(id);
+    try {
+      history.replaceState(null, "", "#" + activeCat + (activeSeries ? "/" + activeSeries : ""));
+    } catch (e) {}
+    renderGrid();
+    var bar = $(".toolbar");
+    // Only on phones does the wall sit far enough below to need the jump.
+    if (bar && bar.scrollIntoView && window.innerWidth < 760) {
+      try { bar.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+  }
+  function seriesHeadEl() { return $("#seriesHead"); }
+  function partsSetOf(s) {
+    return (s && s.parts) ? (window.GUNBASE_PARTSETS || {})[s.parts] || null : null;
+  }
+  function partsTotal(s) {
+    var set = partsSetOf(s);
+    if (!set || !set.groups) return 0;
+    return set.groups.reduce(function (a, g) { return a + g.items.length; }, 0);
+  }
+  // Headline "compatible parts" line: assemblies for a full parts set,
+  // otherwise the short summary shared by every platform in the group.
+  function partsLine(s) {
+    var set = partsSetOf(s);
+    if (set && set.groups) {
+      return set.groups.map(function (g) { return t(g.key); }).join(" \u00b7 ");
+    }
+    return t("sg_p_" + (s ? s.group : ""));
+  }
+  function renderSeriesHead(s) {
+    var el = seriesHeadEl();
+    if (!el) return;
+    if (!s) { el.hidden = true; el.innerHTML = ""; return; }
+    var n = seriesCounts()[s.id] || 0;
+    var pt = partsTotal(s);
+    el.hidden = false;
+    el.className = "serieshead";
+    el.innerHTML =
+      '<button type="button" class="shead__back">\u2190 ' + esc(t("sg_all")) + "</button>" +
+      '<div class="shead">' +
+        '<div class="shead__main">' +
+          '<p class="shead__eyebrow">' + esc(sgLabel(s.group)) + "</p>" +
+          '<h3 class="shead__title">' + esc(loc(s.name)) + "</h3>" +
+          '<p class="shead__aka">' + esc(s.aka) + "</p>" +
+          '<p class="shead__parts"><b>' + esc(t("sg_parts")) + "</b><span>" + esc(partsLine(s)) + "</span></p>" +
+        "</div>" +
+        '<div class="shead__side">' +
+          '<span class="shead__soon">' + esc(n
+            ? n + " " + t("cat_unit")
+            : (pt ? pt + " " + t("sg_part_cats") : t("sg_soon"))) + "</span>" +
+          '<a class="btn btn--sm btn--accent" href="' + esc(seriesInquiryMail(s)) + '">' + esc(t("sg_inquiry")) + "</a>" +
+          (CFG.whatsapp
+            ? '<a class="btn btn--sm btn--ghost" target="_blank" rel="noopener" href="' + esc(seriesInquiryWa(s)) + '">WhatsApp</a>'
+            : "") +
+        "</div>" +
+      "</div>" +
+      '<p class="shead__note">' + esc(t("sg_note")) + "</p>";
+    var back = el.querySelector(".shead__back");
+    if (back) back.onclick = function () { openSeries(null); };
+  }
+  function renderWallHead(cur) {
+    var el = seriesHeadEl();
+    if (!el) return;
+    el.hidden = false;
+    el.className = "serieshead serieshead--wall";
+    el.innerHTML =
+      '<div class="shead__main">' +
+        '<p class="shead__eyebrow">PLATFORM SERIES</p>' +
+        '<h3 class="shead__title">' + esc(cur ? t(cur.key) : "") + "</h3>" +
+        '<p class="shead__hint">' + esc(t("sg_hint")) + "</p>" +
+      "</div>";
+  }
+
+  // ---------- Upcoming category placeholder ----------
+  // Rendered for categories that exist in the roadmap but have no SKU yet.
+  function buildSoonCard(c) {
+    var el = document.createElement("div");
+    el.className = "card card--soon";
+    el.innerHTML =
+      '<div class="card__media">' +
+        '<div class="card__ph">' + crosshairSVG() + "</div>" +
+        '<span class="card__soon-badge">' + esc(t("cat_soon")) + "</span>" +
+      "</div>" +
+      '<div class="card__body">' +
+        '<div class="card__name">' + esc(t(c.key)) + "</div>" +
+        '<div class="card__sku">' + esc(t("cat_soon_note")) + "</div>" +
+        '<div class="card__meta"><span>' + esc(t("price_private")) + "</span></div>" +
+      "</div>";
+    return el;
   }
 
   // ---------- Custom / OEM lead card: direct contact window ----------
@@ -222,47 +702,123 @@
   }
 
   // ---------- product grid ----------
+  // A photo-less item is pushed to the bottom of its OWN category, not to the
+  // bottom of the whole catalog. Grouping is stable: category order and the
+  // original order inside each bucket are both preserved. This only affects
+  // display order — the data files, JSON-LD and cart IDs stay untouched.
+  function hasPhoto(p) {
+    if (imgSrc(p)) return true;
+    if (p.images && p.images.length && imgSrc({ image: p.images[0] })) return true;
+    return false;
+  }
+  function noPhotoLast(list) {
+    var order = [], groups = {};
+    list.forEach(function (p) {
+      var k = p.category || "other";
+      if (!groups[k]) { groups[k] = { photo: [], plain: [] }; order.push(k); }
+      groups[k][hasPhoto(p) ? "photo" : "plain"].push(p);
+    });
+    var out = [];
+    order.forEach(function (k) { out = out.concat(groups[k].photo, groups[k].plain); });
+    return out;
+  }
+
   function renderGrid() {
     var grid = $("#grid");
+    var searching = !!searchTerm;
+    var cur = CATS.filter(function (c) { return c.id === activeCat; })[0];
+    // A series is only meaningful inside its own category.
+    if (!seriesOf(activeCat).length) activeSeries = null;
+    if (activeSeries && !seriesById(activeSeries)) activeSeries = null;
+
+    // Firearm Parts opens on the platform wall: rifle / SMG / sniper / shotgun /
+    // launcher / machine gun / pistol, each drilling into its own parts list.
+    if (!searching && seriesOf(activeCat).length && !activeSeries) {
+      var shown = renderSeriesWall(grid);
+      renderWallHead(cur);
+      $("#count").textContent = shown.length + " " + t("sg_unit");
+      $("#noResult").style.display = shown.length ? "none" : "block";
+      return;
+    }
+    var curSeries = activeSeries ? seriesById(activeSeries) : null;
+    if (!searching && curSeries) renderSeriesHead(curSeries);
+    else renderSeriesHead(null);
+
     var list = getProducts();
-    if (activeCat !== "all") list = list.filter(function (p) { return p.category === activeCat; });
-    if (searchTerm) {
+    // Browsing is category-by-category (no "All Products" view). Searching is
+    // the one exception: it spans every category so a keyword is never lost.
+    if (!searching) list = list.filter(function (p) {
+      if (p.category !== activeCat) return false;
+      if (activeSeries && p.series !== activeSeries) return false;
+      return true;
+    });
+    if (searching) {
       var q = searchTerm.toLowerCase();
       list = list.filter(function (p) {
-        var s = (p.name.en + " " + p.name.zh + " " + p.sku + " " + p.desc.en + " " + p.desc.zh).toLowerCase();
-        return s.indexOf(q) !== -1;
+        var hay = (p.name.en + " " + p.name.zh + " " + p.sku + " " + p.desc.en + " " + p.desc.zh).toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
     }
+    // A keyword often names a weapon family rather than a part ("Glock", "AK"):
+    // show the matching series above the results instead of a dead end.
+    var hitSeries = searching
+      ? SERIES.filter(function (x) { return seriesHit(x, searchTerm.toLowerCase()); })
+      : [];
+    list = noPhotoLast(list);
+    grid.classList.remove("is-series");
     grid.innerHTML = "";
-    var showCustom = (activeCat === "custom");
+    if (hitSeries.length) grid.appendChild(seriesBlock(hitSeries));
+    if (!searching && curSeries && !list.length) grid.appendChild(buildPartTiles(curSeries));
+    var showCustom = !searching && (activeCat === "custom");
     if (showCustom) grid.appendChild(buildCustomCard());
-    $("#count").textContent = showCustom
+    var catName = searching ? t("cat_search")
+      : (curSeries ? loc(curSeries.name) : (cur ? t(cur.key) : ""));
+    var bits = [];
+    if (list.length) bits.push(list.length + " " + t("result_count"));
+    if (hitSeries.length) bits.push(hitSeries.length + " " + t("sg_unit"));
+    var cntTxt = bits.length
+      ? bits.join(" \u00b7 ")
+      : (curSeries ? t("sg_by_model") : (cur && cur.upcoming ? t("cat_soon") : "0 " + t("result_count")));
+    $("#count").textContent = catName + (catName ? " / " : "") + (showCustom
       ? (list.length ? t("custom_count") + " - " + list.length + " " + t("result_count") : t("custom_count"))
-      : list.length + " " + t("result_count");
-    $("#noResult").style.display = (list.length || showCustom) ? "none" : "block";
+      : cntTxt);
+    // A series page always shows its parts shelf, so it never counts as empty.
+    $("#noResult").style.display = (list.length || showCustom || hitSeries.length
+      || curSeries || (cur && cur.upcoming)) ? "none" : "block";
+
+    // Upcoming category with no stock yet: keep the shelf occupied with one
+    // "stocking" card instead of an empty page, so the inquiry path stays open.
+    if (!searching && cur && cur.upcoming && !list.length) {
+      grid.appendChild(buildSoonCard(cur));
+    }
 
     list.forEach(function (p) {
       var card = document.createElement("div");
       card.className = "card" + (p.comingSoon ? " card--soon" : "");
       var mediaInner = imgSrc(p)
-        ? '<img class="gb-main" src="' + esc(imgSrc(p)) + '" alt="' + esc(catLabel(p.category) + " — " + p.name.en) + '" loading="lazy" onerror="gbImgErr(this)" />'
+        ? '<img class="gb-main" src="' + esc(imgSrc(p)) + '" alt="' + esc(catLabel(p.category) + " — " + loc(p.name)) + '" loading="lazy" onerror="gbImgErr(this)" />'
         : '<div class="card__ph">' + crosshairSVG() + '</div>';
       var media =
         '<div class="card__media">' + mediaInner +
           galleryHtml(p, "gb-thumbs--card") +
-          '<span class="card__cat">' + esc(catLabel(p.category)) + '</span>' +
+          wmHtml(p) +
+          '<span class="card__cat">' + esc(catShort(p.category)) + '</span>' +
           (p.comingSoon ? '<span class="card__soon-badge">' + t("coming_soon") + '</span>' : '') +
         '</div>';
       var priceHtml = "";
-      if (CFG.showPrice && p.price > 0) {
+      if (!CFG.showPrice) {
+        // Prices are intentionally not published. Show a clear "private
+        // negotiation" cue instead of an empty slot so buyers know what to do.
+        priceHtml = '<span class="card__price card__price--private">' + t("price_private") + "</span>";
+      } else if (p.price > 0) {
         priceHtml = '<span class="card__price">' + CFG.currency + " " + p.price + "</span>";
-      } else if (CFG.showPrice) {
+      } else {
         priceHtml = '<span>' + t("quote_on_request") + "</span>";
       }
       card.innerHTML =
         media +
         '<div class="card__body">' +
-          '<div class="card__name">' + esc(p.name[lang]) + '<span class="card__name_zh">' + esc(p.name[lang === "zh" ? "en" : "zh"]) + "</span></div>" +
+          '<div class="card__name">' + esc(loc(p.name)) + (sub(p.name) ? '<span class="card__name_zh">' + esc(sub(p.name)) + "</span>" : "") + "</div>" +
           '<div class="card__sku">' + t("field_sku") + ": " + esc(p.sku) + "</div>" +
           '<div class="card__meta">' +
             "<div><b>" + t("field_moq") + "</b>" + p.moq + "</div>" +
@@ -287,35 +843,91 @@
     bindGallery(grid);
   }
 
+  // ---------- private pricing negotiation (no public price) ----------
+  // No price figure is ever rendered. These helpers build pre-filled direct
+  // contact links so a buyer can start a confidential pricing discussion.
+  function pricingMail(p) {
+    var subject = t("price_talk_subject") + p.sku + " - " + loc(p.name);
+    var zhName = lang === "zh-TW" ? toHant(p.name.zh) : p.name.zh;
+    var body = t("price_talk_body")
+      .replace(/\{sku\}/g, p.sku)
+      .replace(/\{name\}/g, p.name.en + (zhName ? " / " + zhName : ""));
+    return "mailto:" + CFG.sellerEmail +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  }
+  function pricingWa(p) {
+    var msg = t("wa_pricing_msg")
+      .replace(/\{sku\}/g, p.sku)
+      .replace(/\{name\}/g, loc(p.name));
+    return waLink(msg);
+  }
+  function pricingBlock(p) {
+    if (CFG.showPrice) return "";
+    return '<div class="detail__pricing">' +
+      '<h4>' + t("price_private_title") + '</h4>' +
+      '<p>' + t("price_private_hint") + '</p>' +
+      '<div class="detail__pricing-actions">' +
+        '<a class="btn btn--sm btn--accent" href="' + esc(pricingMail(p)) + '">' + t("price_talk_btn") + '</a>' +
+        (CFG.whatsapp
+          ? '<a class="btn btn--sm btn--ghost" target="_blank" rel="noopener" href="' + esc(pricingWa(p)) + '">' + t("price_talk_wa") + '</a>'
+          : '') +
+      '</div></div>';
+  }
+
   // ---------- product detail modal ----------
   function openDetail(p) {
     if (!p || p.comingSoon) return;
     var body = $("#detailBody");
     if (!body) return;
     var media = imgSrc(p)
-      ? '<img class="gb-main" src="' + esc(imgSrc(p)) + '" alt="' + esc(catLabel(p.category) + " — " + p.name.en) + '" onerror="gbImgErr(this)" />'
+      ? '<img class="gb-main" src="' + esc(imgSrc(p)) + '" alt="' + esc(catLabel(p.category) + " — " + loc(p.name)) + '" onerror="gbImgErr(this)" />'
       : '<div class="detail__ph">' + crosshairSVG(120) + '</div>';
+    // Structured records (features + specTable) are hand-extracted from the
+    // source document: one row per spec, one bullet per feature. Products
+    // without them fall back to the old key-specs paragraph.
+    var feat = pickLangField(p, "features");
+    var tbl = pickLangField(p, "specTable");
+    var featHtml = (feat && feat.length)
+      ? '<div class="detail__block"><h4>' + t("detail_highlights") + '</h4><ul class="featlist">' +
+        feat.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div>'
+      : "";
+    var tblHtml = (tbl && tbl.length)
+      ? '<div class="detail__block"><h4>' + t("detail_specs") + '</h4><table class="spectbl"><tbody>' +
+        tbl.map(function (r) {
+          return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>";
+        }).join("") + '</tbody></table></div>'
+      : "";
     var enSpec = (p.specs && p.specs.en) ? p.specs.en : "";
-    var zhSpec = (p.specs && p.specs.zh) ? p.specs.zh : "";
+    var zhSpec = (p.specs && p.specs.zh)
+      ? (lang === "zh-TW" ? toHant(p.specs.zh) : p.specs.zh) : "";
     var specHtml = "";
-    if (enSpec) {
-      specHtml += '<div class="detail__spec"><h4>' + t("field_specs") + ' / Key Specs</h4><p>' +
-        esc(enSpec).replace(/\|/g, " · ") + '</p></div>';
-    }
-    if (zhSpec) {
-      specHtml += '<div class="detail__spec"><h4>' + t("specs_zh_full") + '</h4><p class="detail__spec_zh">' +
-        esc(zhSpec).replace(/\n/g, "<br>") + '</p></div>';
+    if (!tblHtml) {
+      if (enSpec) {
+        specHtml += '<div class="detail__block"><h4>' + t("field_specs") + " / " + t("specs_key") + '</h4><p>' +
+          esc(enSpec).replace(/\|/g, " · ") + '</p></div>';
+      }
+      if (zhSpec) {
+        specHtml += '<div class="detail__block"><h4>' + t("specs_zh_full") + '</h4><p class="detail__spec_zh">' +
+          esc(zhSpec).replace(/\n/g, "<br>") + '</p></div>';
+      }
     }
     body.innerHTML =
-      '<div class="detail__media">' + media + galleryHtml(p, "gb-thumbs--detail") + '<span class="card__cat">' + esc(catLabel(p.category)) + '</span></div>' +
+      '<div class="detail">' +
+      '<div class="detail__media">' + media + galleryHtml(p, "gb-thumbs--detail") + wmHtml(p) + '<span class="card__cat">' + esc(catShort(p.category)) + '</span></div>' +
       '<div class="detail__info">' +
-        '<h3 class="detail__name">' + esc(p.name[lang]) +
-          '<span class="card__name_zh">' + esc(p.name[lang === "zh" ? "en" : "zh"]) + '</span></h3>' +
+        '<h3 class="detail__name">' + esc(loc(p.name)) +
+          (sub(p.name) ? '<span class="card__name_zh">' + esc(sub(p.name)) + '</span>' : "") + '</h3>' +
         '<div class="detail__sku">' + t("field_sku") + ": " + esc(p.sku) + "　·　" + t("field_moq") + ": " + (p.moq || "—") + '</div>' +
-        (p.desc && p.desc[lang] ? '<p class="detail__desc">' + esc(p.desc[lang]) + '</p>' : '') +
+        (loc(p.desc) ? '<p class="detail__desc">' + esc(loc(p.desc)) + '</p>' : '') +
+        featHtml +
+        tblHtml +
         specHtml +
+        pricingBlock(p) +
         '<button class="btn" data-add="' + esc(p.id) + '" style="margin-top:16px">' + t("add_to_inquiry") + '</button>' +
+      '</div>' +
       '</div>';
+    body.scrollTop = 0;
     var addBtn = body.querySelector('[data-add]');
     if (addBtn) addBtn.onclick = function () { addToCart(p.id); closeDetail(); };
     bindGallery(body);
@@ -374,7 +986,7 @@
       var row = document.createElement("div");
       row.className = "cart-item";
       row.innerHTML =
-        '<div><div class="cart-item__name">' + esc(p.name[lang]) + "</div>" +
+        '<div><div class="cart-item__name">' + esc(loc(p.name)) + "</div>" +
         '<div class="cart-item__sku">' + esc(p.sku) + "</div></div>" +
         '<div class="cart-item__right">' +
           '<div class="qty">' +
@@ -387,7 +999,7 @@
       body.appendChild(row);
     });
     $all("[data-dec]", body).forEach(function (b) { b.onclick = function () { var it = cart.filter(function (x){return x.id===b.getAttribute("data-dec");})[0]; setQty(b.getAttribute("data-dec"), (it?it.qty:1)-1); }; });
-    $all("[data-inc]", body).forEach(function (b) { var it = cart.filter(function (x){return x.id===b.getAttribute("data-inc");})[0]; setQty(b.getAttribute("data-inc"), (it?it.qty:1)+1); });
+    $all("[data-inc]", body).forEach(function (b) { b.onclick = function () { var it = cart.filter(function (x){return x.id===b.getAttribute("data-inc");})[0]; setQty(b.getAttribute("data-inc"), (it?it.qty:1)+1); }; });
     $all("[data-qty]", body).forEach(function (inp) { inp.onchange = function () { setQty(inp.getAttribute("data-qty"), inp.value); }; });
     $all("[data-rm]", body).forEach(function (b) { b.onclick = function () { removeFromCart(b.getAttribute("data-rm")); }; });
   }
@@ -408,7 +1020,7 @@
       var p = findProduct(it.id);
       if (!p) return;
       var li = document.createElement("li");
-      li.innerHTML = "<span>" + esc(p.name[lang]) + " · " + esc(p.sku) + "</span><span>×" + it.qty + "</span>";
+      li.innerHTML = "<span>" + esc(loc(p.name)) + " · " + esc(p.sku) + "</span><span>×" + it.qty + "</span>";
       ul.appendChild(li);
     });
   }
@@ -434,9 +1046,7 @@
 
   // ---------- contact section & WhatsApp ----------
   function waLink(text) {
-    var msg = text || (lang === "zh"
-      ? "您好 GunBase，我想咨询贵司产品。"
-      : "Hello GunBase, I'd like to inquire about your products.");
+    var msg = text || t("wa_greeting");
     return "https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(msg);
   }
   function renderContact() {
@@ -444,8 +1054,8 @@
     if (!emailEl) return;
     emailEl.textContent = CFG.sellerEmail;
     $("#contactEmailBtn").href = "mailto:" + CFG.sellerEmail + "?subject=" + encodeURIComponent(CFG.inquirySubjectPrefix + "General Inquiry");
-    $("#contactCompany").textContent = CFG.companyFull[lang];
-    $("#contactAddress").textContent = CFG.address[lang];
+    $("#contactCompany").textContent = loc(CFG.companyFull);
+    $("#contactAddress").textContent = loc(CFG.address);
     $("#contactHours").textContent = t("contact_hours_val");
     var wa = String(CFG.whatsapp || "").replace(/\D/g, "");
     var waCard = $("#contactWaCard");
@@ -511,8 +1121,9 @@
     var fd = new FormData(form);
     var items = cart.map(function (it) {
       var p = findProduct(it.id);
+      if (!p) return null;
       return { sku: p.sku, name: p.name, qty: it.qty, price: p.price };
-    });
+    }).filter(Boolean);
     var tradeEl = form.querySelector('input[name="trade"]:checked');
     return {
       company: (fd.get("company") || "").trim(),
@@ -550,7 +1161,7 @@
   function emailBody(inq) {
     var L = function (k) { return t(k); };
     var lines = [];
-    lines.push("=== GUNBASE INQUIRY / 火械基地询盘 ===");
+    lines.push(L("email_header"));
     lines.push("");
     lines.push(L("f_company") + ": " + inq.company);
     lines.push(L("f_contact") + ": " + inq.contact);
@@ -562,12 +1173,17 @@
     lines.push("");
     lines.push(L("f_products") + ":");
     inq.items.forEach(function (it) {
-      var line = "  - " + it.sku + " | " + it.name.en + " / " + it.name.zh + " | Qty: " + it.qty;
+      var line = "  - " + it.sku + " | " + loc(it.name) + " | Qty: " + it.qty;
       if (CFG.showPrice) line += (it.price > 0 ? " | " + CFG.currency + " " + it.price : " | " + L("quote_on_request"));
       lines.push(line);
     });
     if (inq.message) { lines.push(""); lines.push(L("f_message") + ": " + inq.message); }
     lines.push("");
+    if (!CFG.showPrice) {
+      lines.push("--- " + L("price_private_title") + " ---");
+      lines.push(L("price_mail_note"));
+      lines.push("");
+    }
     lines.push("--- " + L("terms_title") + " ---");
     lines.push(L("terms_deposit"));
     lines.push(L("terms_balance"));
@@ -588,7 +1204,8 @@
     var inq = lastInquiry;
     var priceCol = !!CFG.showPrice;
     var rows = inq.items.map(function (it) {
-      var cells = "<td>" + esc(it.sku) + "</td><td>" + esc(it.name.en) + "<br><small>" + esc(it.name.zh) + "</small></td><td style='text-align:center'>" + it.qty + "</td>";
+      var nm = loc(it.name), sb = sub(it.name);
+      var cells = "<td>" + esc(it.sku) + "</td><td>" + esc(nm) + (sb ? "<br><small>" + esc(sb) + "</small>" : "") + "</td><td style='text-align:center'>" + it.qty + "</td>";
       if (priceCol) cells += "<td>" + (it.price > 0 ? CFG.currency + " " + it.price : t("quote_on_request")) + "</td>";
       return "<tr>" + cells + "</tr>";
     }).join("");
@@ -604,8 +1221,8 @@
       ".info b{display:block;font-size:11px;color:#666;text-transform:uppercase;letter-spacing:.04em}" +
       ".terms{margin-top:20px;font-size:13px;background:#f4f3ef;padding:14px;border-left:4px solid #c0392b}" +
       "@media print{body{margin:0}}</style></head><body>" +
-      "<div class='sub'>" + esc(CFG.company[lang]) + "</div>" +
-      "<h1>GunBase Inquiry / 火械基地询盘</h1><div class='bar'></div>" +
+      "<div class='sub'>" + esc(loc(CFG.company)) + "</div>" +
+      "<h1>" + esc(t("inquiry_doc_title")) + "</h1><div class='bar'></div>" +
       "<div class='info'>" +
         "<div><b>" + t("f_company") + "</b>" + esc(inq.company) + "</div>" +
         "<div><b>" + t("f_contact") + "</b>" + esc(inq.contact) + "</div>" +
@@ -615,9 +1232,10 @@
         "<div><b>" + t("f_trade") + "</b>" + esc(inq.trade) + "</div>" +
         (inq.delivery ? "<div><b>" + t("f_delivery") + "</b>" + esc(inq.delivery) + "</div>" : "") +
       "</div>" +
-      "<table><thead><tr><th>SKU</th><th>" + t("f_products") + "</th><th style='text-align:center'>Qty</th>" +
-        (priceCol ? "<th>Price</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table>" +
+      "<table><thead><tr><th>" + t("field_sku") + "</th><th>" + t("f_products") + "</th><th style='text-align:center'>" + t("cart_qty") + "</th>" +
+        (priceCol ? "<th>" + t("field_unit_price") + "</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table>" +
       (inq.message ? "<p style='margin-top:14px'><b>" + t("f_message") + ":</b> " + esc(inq.message) + "</p>" : "") +
+      (!priceCol ? "<div class='terms' style='border-left-color:#c9841a'><b>" + t("price_private_title") + "</b><br>" + t("price_mail_note") + "</div>" : "") +
       "<div class='terms'><b>" + t("terms_title") + "</b><br>" + t("terms_deposit") + "<br>" + t("terms_balance") + "<br>" + t("terms_methods") + "</div>" +
       "<p style='margin-top:18px;color:#888;font-size:11px'>" + esc(inq.date) + "</p>" +
       "</body></html>";
@@ -650,6 +1268,54 @@
     $("#installBar").classList.add("show");
   }
 
+  // ---------- in-app back (the ‹ FAB beside Update) ----------
+  // Category and series navigation write the hash with history.replaceState(),
+  // so the browser's own back button would leave the site. Keep a small
+  // trail instead: series -> series wall -> default category -> previous page.
+  var navStack = [];
+  function navSnapshot() {
+    return { cat: activeCat, series: activeSeries, y: window.pageYOffset || 0 };
+  }
+  function navPush() {
+    var cur = navSnapshot();
+    var last = navStack[navStack.length - 1];
+    if (last && last.cat === cur.cat && last.series === cur.series) return;
+    navStack.push(cur);
+    if (navStack.length > 40) navStack.shift();
+  }
+  function navRestore(s) {
+    var known = CATS.filter(function (c) { return c.id === s.cat; }).length;
+    activeCat = known ? s.cat : defaultCat();
+    activeSeries = normSeries(s.series);
+    try {
+      history.replaceState(null, "", activeCat
+        ? "#" + activeCat + (activeSeries ? "/" + activeSeries : "")
+        : window.location.pathname + window.location.search);
+    } catch (e) {}
+    renderTabs();
+    renderGrid();
+    try { window.scrollTo(0, s.y || 0); } catch (e) {}
+  }
+  function goBack() {
+    var target = null;
+    while (navStack.length) {
+      var s = navStack.pop();
+      if (s.cat !== activeCat || s.series !== activeSeries) { target = s; break; }
+    }
+    if (!target) {
+      // Deep link or first visit: walk up one catalog level instead.
+      if (activeSeries) target = { cat: activeCat, series: null, y: 0 };
+      else if (activeCat !== defaultCat()) target = { cat: defaultCat(), series: null, y: 0 };
+    }
+    if (target) { navRestore(target); return; }
+    // Already at the root view — use the browser's history if there is any,
+    // otherwise just return to the top of the page.
+    if (window.history.length > 1) {
+      try { window.history.back(); return; } catch (e) {}
+    }
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
   // ---------- force update catalog (clear SW cache + reload) ----------
   function forceUpdate() {
     var btn = $("#updateBtn");
@@ -674,10 +1340,13 @@
 
   // ---------- init ----------
   function init() {
-    // Deep link: #custom opens the Custom / OEM contact tab directly,
-    // so sales can share a direct URL to the contact window.
-    var hashCat = (window.location.hash || "").replace(/^#/, "");
-    if (CATS.filter(function (c) { return c.id === hashCat; }).length) activeCat = hashCat;
+    // Deep link: #accessories opens the platform wall, #accessories/ar15 one
+    // series, #custom the contact window. Sales shares these URLs directly.
+    var hs = parseHash();
+    if (CATS.filter(function (c) { return c.id === hs.cat; }).length) {
+      activeCat = hs.cat;
+      if (normSeries(hs.series)) activeSeries = normSeries(hs.series);
+    }
     applyI18n();
     renderTabs();
     renderGrid();
@@ -686,7 +1355,7 @@
     renderTrade();
     buildInquiryList();
 
-    $("#langBtn").onclick = function () { setLang(lang === "en" ? "zh" : "en"); };
+    bindLangPicker();
     $("#search").oninput = function (e) { searchTerm = e.target.value; renderGrid(); };
 
     $("#cartToggle").onclick = openDrawer;
@@ -729,10 +1398,56 @@
       catch (e) { window.scrollTo(0, 0); }
     };
     $("#updateBtn").onclick = forceUpdate;
+    var bb = $("#backBtn");
+    if (bb) {
+      bb.title = t("btn_back");
+      bb.setAttribute("aria-label", t("btn_back"));
+      bb.onclick = goBack;
+    }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      // A new sw.js installs and claims the page immediately (skipWaiting +
+      // clients.claim). Without this listener the visitor keeps reading the
+      // document that the previous worker already handed over, so a fresh
+      // deploy looks invisible until the tab is closed or manually cleared.
+      // Reload exactly once, only when a worker was already in charge — a
+      // first-time visitor has no controller and must not see a reload.
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController) return;
+        if (sessionStorage.getItem("gb_sw_reloaded") === "1") return;
+        sessionStorage.setItem("gb_sw_reloaded", "1");
+        window.location.reload();
+      });
+      setTimeout(function () { sessionStorage.removeItem("gb_sw_reloaded"); }, 4000);
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        // Ask for an update on every load, and hourly for long-lived tabs.
+        if (reg && reg.update) {
+          try { reg.update(); } catch (e) {}
+          setInterval(function () { try { reg.update(); } catch (e) {} }, 3600000);
+        }
+      }).catch(function () {});
     }
+
+    // Deep links (#thermal, #lighting, #gear …) must also work when the visitor
+    // is already on the page — e.g. when the shared link is clicked in a chat
+    // or the address bar changes only the fragment, which does not reload.
+    window.addEventListener("hashchange", function () {
+      var h = parseHash();
+      if (!h.cat) return;
+      if (!CATS.filter(function (c) { return c.id === h.cat; }).length) return;
+      var sid = normSeries(h.series);
+      if (h.cat === activeCat && sid === activeSeries) return;
+      navPush();
+      activeCat = h.cat;
+      activeSeries = sid;
+      renderTabs();
+      renderGrid();
+      var bar = $(".toolbar");
+      if (bar && bar.scrollIntoView) {
+        try { bar.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      }
+    });
 
     showInstall();
   }

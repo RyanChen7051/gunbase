@@ -9,24 +9,334 @@
 window.GUNBASE_PRODUCTS = [
   {
     id: "GB-001",
-    category: "scopes",
+    category: "thermal",
     name: { en: "Thermal Imager VISION-650", zh: "VISION-650 红外热成像仪 2.0" },
     sku: "VISION-650",
     desc: { en: "Handheld or weapon-mountable thermal imager for observation, target recognition and passive target acquisition in daylight, smoke, fog, low light and total darkness.", zh: "红外热成像仪，可手持或武器安装，适用于白天、烟雾、低照度及全黑环境下的观察、识别与被动目标捕获。" },
     price: 0,
     moq: "",
     specs: { en: "Uncooled VOx detector (640x512 / 384x288) | Multiple color palettes (white/black/red hot/fusion/rainbow) | 1x/2x/4x/8x digital zoom | Photo & video recording | Wi-Fi | Recoil-rated | Weather-sealed", zh: "用途: 红外热成像仪是一款可手持或武器安装式热成像设备，可在白天或小雨、小雪、干燥烟雾及微光至全黑等恶劣条件下实现观察、目标识别和被动目标捕获功能。\n技术规格:\n探测器分辨率 ：640×512@12um  NETD＜35mK（25℃ ，F#1.0）；50Hz；8-14um\n显示屏分辨率：1024*768；0.39寸屏\n物镜焦距：50mm\n分划样式：十字分划，校正后隐藏，快捷键复杂隐藏\n分划颜色：红、绿、黑、白、蓝，具有A/B/C/D/E/F/G共7个用户分划设定菜单，分别具有校正与保存功能。\n电子变倍：1X/2X/4X/8X，放大后十字光标位置不改变\n拍照、录像：支持拍照和录像，支持设备内菜单查看和回放\n抗冲击3000发7.62和5.56制式子弹\n反冲击：支持\n语言：英语\n图像极性：白热、黑热、红热、融合、绿热、彩虹\n画中画：支持\n电子罗盘：支持，含罗盘校准，可以测量垂直与水平倾斜角度\n热点追踪：支持\n盲元修正：支持\nWiFi：支持\n图像校正：快门修正，快门优化时间＜0.8S\n图像增强：支持（热成像增益手动调节等级）\n图像亮度：1～10档 可调\n图像对比度：1～10档 可调\n屏幕亮度调节：1～10档 可调\n系统信息：支持，含序列号、软件版本、软核版本、逻辑版本等\n恢复出厂：支持\n时间日期显示：支持，具有实时时钟功能并可调\n开机时间：＜10S\n电量显示：支持，实时电量显示及欠压指示功能\nOSD：支持\n存储：64G ，且支持格式化\n具有固件在线升级功能\n连续工作时间（常温25℃）:＞9小时，2节18650电池；输出4.2V电压\n接口：采用航空插头，支持外部供电，通信，刷机，图片和视频导出\n环境要求：工作温度：-30℃~+55℃ ；存储温度：-40℃~+70℃\n* 性能表现会因环境条件不同而有所差异。" },
-    image: "GB-001.jpg"
+    features: {
+      en: [
+              "640x512 @ 12 um uncooled VOx core, NETD < 35 mK, 8-14 um band: separates bodies from background through fog, smoke and backlight",
+              "50 mm objective and a 0.39-inch 1024x768 OLED, 1x-8x digital zoom",
+              "Rated to take 3000 rounds of 7.62 and 5.56, so it stays on zero on a rail",
+              "Cross reticle in five colours plus seven user profiles (A-G), each with its own zero saved after calibration",
+              "Hotspot tracking, picture-in-picture, defective-pixel correction and image enhancement, added one layer at a time",
+              "On-board electronic compass, calibratable, reads vertical and horizontal tilt",
+              "64 GB storage, records photo and video in the body with playback; Wi-Fi transfer; firmware upgrade on the fly",
+              "Two 18650 cells, more than 9 hours of continuous work at 25 C"
+            ],
+      zh: [
+              "640×512@12µm 非制冷氧化钒，NETD<35mK，8–14µm 波段，雾、烟、逆光里也能把人和背景分开",
+              "50mm 物镜 + 0.39 英寸 1024×768 OLED，1×–8× 数字变倍",
+              "按 7.62 / 5.56 各 3000 发抗冲击设计，上枪不担心跑零",
+              "十字分划五色可换，A–G 七组用户分划各自校正保存，换枪换弹不用重来",
+              "热点追踪、画中画、盲元修正、图像增强，细节一档一档往上加",
+              "板载电子罗盘，可校准，顺带读出垂直与水平倾角",
+              "64GB 存储，机身直接拍照录像并回放；Wi-Fi 传图；固件支持在线升级",
+              "双 18650 供电，25℃ 下连续工作 9 小时以上"
+            ]
+    },
+    specTable: {
+      en: [
+              [
+                "Detector",
+                "640 x 512 @ 12 um uncooled VOx (the supplier sheet also lists a 384 x 288 version)"
+              ],
+              [
+                "Thermal sensitivity",
+                "NETD < 35 mK (25 C, F#1.0)"
+              ],
+              [
+                "Band / frame rate",
+                "8-14 um / 50 Hz"
+              ],
+              [
+                "Objective",
+                "50 mm"
+              ],
+              [
+                "Display",
+                "0.39 inch OLED, 1024 x 768"
+              ],
+              [
+                "Digital zoom",
+                "1x / 2x / 4x / 8x"
+              ],
+              [
+                "Image polarity",
+                "White hot / black hot / red hot / fusion / green hot / rainbow"
+              ],
+              [
+                "Reticle",
+                "Cross reticle in red / green / black / white / blue; seven user profiles A-G, each with its own zero"
+              ],
+              [
+                "Recoil",
+                "3000 rounds of 7.62 and 5.56 service ammunition"
+              ],
+              [
+                "Recording & storage",
+                "Photo and video with in-device playback; 64 GB, formattable"
+              ],
+              [
+                "Wireless / upgrade",
+                "Wi-Fi; firmware upgrade supported"
+              ],
+              [
+                "Assist functions",
+                "Hotspot tracking, picture-in-picture, defective-pixel correction, electronic compass with calibration, image enhancement"
+              ],
+              [
+                "Brightness / contrast",
+                "Image brightness, contrast and screen brightness, 1-10 steps each"
+              ],
+              [
+                "Battery / runtime",
+                "2 x 18650, > 9 h at 25 C, 4.2 V output"
+              ],
+              [
+                "Interface",
+                "Aviation plug: external power, communication, firmware flashing, photo/video export"
+              ],
+              [
+                "Operating / storage temp",
+                "-30 to +55 C / -40 to +70 C"
+              ],
+              [
+                "Start-up time",
+                "< 10 s"
+              ],
+              [
+                "Menu language",
+                "English"
+              ]
+            ],
+      zh: [
+              [
+                "探测器",
+                "640×512@12µm 非制冷氧化钒（供应资料另列 384×288 版本）"
+              ],
+              [
+                "热灵敏度",
+                "NETD<35mK（25℃，F#1.0）"
+              ],
+              [
+                "波段 / 帧频",
+                "8–14µm / 50Hz"
+              ],
+              [
+                "物镜焦距",
+                "50mm"
+              ],
+              [
+                "显示屏",
+                "0.39 英寸 OLED，1024×768"
+              ],
+              [
+                "电子变倍",
+                "1× / 2× / 4× / 8×"
+              ],
+              [
+                "图像极性",
+                "白热 / 黑热 / 红热 / 融合 / 绿热 / 彩虹"
+              ],
+              [
+                "分划",
+                "十字分划，红 / 绿 / 黑 / 白 / 蓝五色；A–G 七组用户分划，各自校正保存"
+              ],
+              [
+                "抗冲击",
+                "7.62 / 5.56 制式弹各 3000 发"
+              ],
+              [
+                "拍摄与存储",
+                "支持拍照录像与机内回放；64GB 存储，可格式化"
+              ],
+              [
+                "无线与升级",
+                "Wi-Fi；支持固件在线升级"
+              ],
+              [
+                "辅助功能",
+                "热点追踪、画中画、盲元修正、电子罗盘（含校准）、图像增强"
+              ],
+              [
+                "亮度 / 对比度",
+                "图像亮度、对比度、屏幕亮度各 1–10 档"
+              ],
+              [
+                "电池 / 续航",
+                "18650×2，25℃ 连续工作 >9 小时，输出 4.2V"
+              ],
+              [
+                "接口",
+                "航空插头：外供电、通信、刷机、图片视频导出"
+              ],
+              [
+                "工作 / 存储温度",
+                "-30~+55℃ / -40~+70℃"
+              ],
+              [
+                "开机时间",
+                "<10 秒"
+              ],
+              [
+                "菜单语言",
+                "英语"
+              ]
+            ]
+    },
+    image: "GB-001.jpg?v=2"
   },
   {
     id: "GB-002",
-    category: "scopes",
+    category: "thermal",
     name: { en: "Night Vision Device 35mm", zh: "红外夜视仪（35mm）" },
     sku: "35mm",
     desc: { en: "Lightweight multi-purpose thermal / night-vision monocular for 24/7 reconnaissance, hunting, security and patrol in all weather.", zh: "轻便多功能红外夜视仪，全天候成像，适用于观察、狩猎、安保与夜间巡逻等场景。" },
     price: 0,
     moq: "",
     specs: { en: "Uncooled VOx detector | 35mm / 50mm objective | OLED display | Pseudo-color modes | Picture-in-picture | Hotspot tracking | 18650 battery, up to 24h standby | IP67", zh: "红外夜视仪是一款轻便的多功能、多用途热成像仪。配有12um 384*288非制冷氧化钒探测器，采用有挡片刷新技术，具有高敏度、高刷新率、高稳定性的特点。同时采用低功耗电路设计，使设备待机时间长达24小时。可全天候全场景成像侦查，适用于自然界观察、户外狩猎、户外探险、安保防盗、作战侦察、夜间巡逻等多种场合。\n主要功能: 超长待机24h；采用有挡片技术；防误触设计；多种伪彩色模式；射表：快速对准场景中的目标物体；画中画：捕获十字光标中心周围的局部图像，将局部图像放大叠加显示在主预览界面上，便于看清关键图像的细节；电子放大功能；坏点校正：修复图像坏点及调节图像显示效果；热点追踪：对场景中的最高温度点进行实时追踪，画面中以图标追踪显示场景中的最高温点\n【非制冷红外探测器】\n分辨率: 384x288/12um\n探测器类型: 非制冷氧化钒探测器\n工作波段/帧频: 8-14um/50Hz\n【镜头参数】\n焦距: 35mm/F1.0\n视场角: 7.5°x5.7°（±5%）\nOLED: 0.39in（彩色）1024x768\n视觉放大: 2.36-18.88\n【图像】\n电子放大: x1、x2、x4、x8\n伪彩色: 白热、黑热、红热、融合、彩虹、铁红\n坏点修复: 支持\n射表: 支持\n画中画: 支持\n热点追踪: 支持\n图像模式: 识别、丛林\n视频输出: 支持PAL制\n【电源】\n电池类型: 18650（2节）\n工作时间: ≥24h（常温）\n【作用距离】\n探测距离: 1750m\n【接口】\n电气接口: TYPE-C接口5V/2A\n【环境适应】\n工作温度: 温度范围 -20℃～60℃\n存储温度: 温度范围 -20℃～65℃\n防护等级: IP67\n【物理特性】\n重量（不含电池）: ＜535g\n【机械特性】\n冲击: 750G/1ms" },
+    features: {
+      en: [
+              "384x288 @ 12 um uncooled VOx core with shutter refresh, so the image stays clean instead of drifting",
+              "35 mm F1.0 lens, 7.5 x 5.7 degree field of view, detection range up to 1750 m",
+              "0.39-inch 1024x768 OLED, 2.36-18.88x visual magnification plus 1x-8x digital zoom",
+              "Six palettes, picture-in-picture, ballistic table overlay and hotspot tracking: scan wide, then look close",
+              "Two 18650 cells give 24 h of standby at room temperature, a full night watch without a battery swap",
+              "IP67 sealed and under 535 g: handheld or mounted",
+              "Anti-mistouch layout and defective-pixel correction; starts and runs at -20 C"
+            ],
+      zh: [
+              "384×288@12µm 非制冷氧化钒 + 挡片刷新，画面干净不漂",
+              "35mm F1.0 镜头，视场 7.5°×5.7°，探测距离可达 1750m",
+              "0.39 英寸 1024×768 OLED，视觉放大 2.36–18.88×，另有 1×–8× 电子变倍",
+              "六种伪彩 + 画中画 + 射表 + 热点追踪，先扫面再凑近看细节",
+              "双 18650 供电，常温待机 24 小时，通宵值守不用换电",
+              "IP67 防尘防水，机身 <535g，手持或上架都合适",
+              "防误触设计 + 坏点校正，−20℃ 也能正常开机工作"
+            ]
+    },
+    specTable: {
+      en: [
+              [
+                "Detector",
+                "384 x 288 @ 12 um uncooled VOx, shutter refresh"
+              ],
+              [
+                "Lens",
+                "35 mm, F1.0"
+              ],
+              [
+                "Field of view",
+                "7.5 x 5.7 deg (+/-5%)"
+              ],
+              [
+                "Display",
+                "0.39 inch colour OLED, 1024 x 768"
+              ],
+              [
+                "Magnification",
+                "2.36-18.88x visual; digital zoom 1x / 2x / 4x / 8x"
+              ],
+              [
+                "Palettes",
+                "White hot / black hot / red hot / fusion / rainbow / iron red"
+              ],
+              [
+                "Detection range",
+                "1750 m"
+              ],
+              [
+                "Battery",
+                "2 x 18650"
+              ],
+              [
+                "Runtime",
+                ">= 24 h standby at room temperature"
+              ],
+              [
+                "Interface",
+                "USB Type-C, 5 V / 2 A; PAL video out"
+              ],
+              [
+                "Ingress protection",
+                "IP67"
+              ],
+              [
+                "Weight",
+                "< 535 g (without battery)"
+              ],
+              [
+                "Shock",
+                "750 G / 1 ms"
+              ],
+              [
+                "Operating / storage temp",
+                "-20 to 60 C / -20 to 65 C"
+              ]
+            ],
+      zh: [
+              [
+                "探测器",
+                "384×288@12µm 非制冷氧化钒，带挡片刷新"
+              ],
+              [
+                "镜头",
+                "35mm，F1.0"
+              ],
+              [
+                "视场角",
+                "7.5°×5.7°（±5%）"
+              ],
+              [
+                "显示屏",
+                "0.39 英寸 OLED 彩色，1024×768"
+              ],
+              [
+                "放大倍率",
+                "视觉放大 2.36–18.88×；电子变倍 1× / 2× / 4× / 8×"
+              ],
+              [
+                "伪彩模式",
+                "白热 / 黑热 / 红热 / 融合 / 彩虹 / 铁红"
+              ],
+              [
+                "探测距离",
+                "1750m"
+              ],
+              [
+                "电池",
+                "18650 ×2"
+              ],
+              [
+                "续航",
+                "常温待机 ≥24 小时"
+              ],
+              [
+                "接口",
+                "USB Type-C，5V/2A；视频输出 PAL"
+              ],
+              [
+                "防护等级",
+                "IP67"
+              ],
+              [
+                "重量",
+                "<535g（不含电池）"
+              ],
+              [
+                "抗冲击",
+                "750G / 1ms"
+              ],
+              [
+                "工作 / 存储温度",
+                "-20~60℃ / -20~65℃"
+              ]
+            ]
+    },
     image: "GB-002.jpg"
   },
   {
@@ -460,7 +770,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-042",
-    category: "hardware",
+    category: "lighting",
     name: { en: "Weapon Light WL-25", zh: "WL-25 步枪用枪灯" },
     sku: "WL-25",
     desc: { en: "Picatinny / M-LOK weapon-mounted white light for target identification and low-light engagement.", zh: "枪灯，Picatinny / M-LOK 战术导轨安装，高亮白光，适用于识别与低光交战。" },
@@ -471,7 +781,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-043",
-    category: "hardware",
+    category: "lighting",
     name: { en: "Weapon Light HL-20", zh: "HL-20 手枪用枪灯" },
     sku: "HL-20",
     desc: { en: "Picatinny / M-LOK weapon-mounted white light for target identification and low-light engagement.", zh: "枪灯，Picatinny / M-LOK 战术导轨安装，高亮白光，适用于识别与低光交战。" },
@@ -482,7 +792,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-044",
-    category: "hardware",
+    category: "lighting",
     name: { en: "Laser Flashlight", zh: "5038 下挂激光手电筒" },
     sku: "GB-044",
     desc: { en: "Combined white-light and visible (red / green) laser flashlight for aiming and illumination in training and field use.", zh: "激光手电筒，白光 + 可见激光（红/绿），适用于训练与实战照明瞄准。" },
@@ -493,7 +803,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-045",
-    category: "hardware",
+    category: "lighting",
     name: { en: "Tactical Flashlight", zh: "4025 战术手电筒" },
     sku: "GB-045",
     desc: { en: "Handheld tactical flashlight with high output, strobe and rugged construction for EDC, duty and outdoor use.", zh: "战术手电筒，高亮度、爆闪、航空铝机身，适用于日常、执勤与户外。" },
@@ -504,7 +814,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-046",
-    category: "hardware",
+    category: "lighting",
     name: { en: "Tactical Flashlight", zh: "4030 战术手电筒" },
     sku: "GB-046",
     desc: { en: "Handheld tactical flashlight with high output, strobe and rugged construction for EDC, duty and outdoor use.", zh: "战术手电筒，高亮度、爆闪、航空铝机身，适用于日常、执勤与户外。" },
@@ -515,7 +825,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-047",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "常规校准仪红光" },
     sku: "GB-047",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -526,7 +836,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-048",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer 12GA", zh: "12GA校准仪红光" },
     sku: "12GA",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -537,7 +847,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-049",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer 12GA", zh: "12GA校准仪绿光" },
     sku: "12GA",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -548,7 +858,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-050",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "常规校准仪绿光" },
     sku: "GB-050",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -558,52 +868,8 @@ window.GUNBASE_PRODUCTS = [
     image: ""
   },
   {
-    id: "GB-051",
-    category: "hardware",
-    name: { en: "Laser Boresighter / Trainer", zh: "223长尾校准仪红光" },
-    sku: "GB-051",
-    desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
-    price: 0,
-    moq: "",
-    specs: { en: "Visible red / green laser | Caliber-specific adapters | Easy zeroing | Dry-fire practice | Battery powered | Compact", zh: "包装/配件: 纸盒6颗电池多配一组胶圈" },
-    image: "GB-051.jpg"
-  },
-  {
-    id: "GB-052",
-    category: "hardware",
-    name: { en: "Laser Boresighter / Trainer", zh: "223长尾校准仪绿光" },
-    sku: "GB-052",
-    desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
-    price: 0,
-    moq: "",
-    specs: { en: "Visible red / green laser | Caliber-specific adapters | Easy zeroing | Dry-fire practice | Battery powered | Compact", zh: "包装/配件: 铁盒12颗电池多配一组胶圈" },
-    image: "GB-052.jpg"
-  },
-  {
-    id: "GB-053",
-    category: "hardware",
-    name: { en: "Laser Boresighter / Trainer", zh: "20.5训校一体红光" },
-    sku: "GB-053",
-    desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
-    price: 0,
-    moq: "",
-    specs: { en: "Visible red / green laser | Caliber-specific adapters | Easy zeroing | Dry-fire practice | Battery powered | Compact", zh: "包装/配件: 天地盖包装 USB线 胶圈*1组 说明书*1张" },
-    image: "GB-053.jpg"
-  },
-  {
-    id: "GB-054",
-    category: "hardware",
-    name: { en: "Laser Boresighter / Trainer", zh: "20.5训校一体绿光" },
-    sku: "GB-054",
-    desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
-    price: 0,
-    moq: "",
-    specs: { en: "Visible red / green laser | Caliber-specific adapters | Easy zeroing | Dry-fire practice | Battery powered | Compact", zh: "包装/配件: 天地盖包装 USB线 胶圈*1组 说明书*1张" },
-    image: "GB-054.jpg"
-  },
-  {
     id: "GB-055",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "常规训练器红光" },
     sku: "GB-055",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -614,7 +880,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-056",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "训练器靶纸系统套装" },
     sku: "GB-056",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -625,7 +891,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-057",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "训练器绿光" },
     sku: "GB-057",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -636,7 +902,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-058",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1040红光塑胶" },
     sku: "GB-058",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -647,7 +913,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-059",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1040绿光塑胶" },
     sku: "GB-059",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -658,7 +924,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-060",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1040蓝光塑胶" },
     sku: "GB-060",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -669,7 +935,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-061",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1042红光" },
     sku: "GB-061",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -680,7 +946,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-062",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1043红光" },
     sku: "GB-062",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -691,7 +957,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-063",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1043绿光" },
     sku: "GB-063",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -702,7 +968,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-064",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1043蓝光" },
     sku: "GB-064",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -713,7 +979,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-065",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1043金属款" },
     sku: "GB-065",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -724,7 +990,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-066",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1149单灯" },
     sku: "GB-066",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -735,7 +1001,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-067",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1149内穿红光加灯" },
     sku: "GB-067",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -746,7 +1012,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-068",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1149内穿绿光加灯" },
     sku: "GB-068",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -757,7 +1023,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-069",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1149内穿紫光加灯" },
     sku: "GB-069",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -768,7 +1034,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-070",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1149内穿蓝光加灯" },
     sku: "GB-070",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -779,7 +1045,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-071",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1081红光" },
     sku: "GB-071",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -790,7 +1056,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-072",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1081绿光" },
     sku: "GB-072",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -801,7 +1067,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-073",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1080红光" },
     sku: "GB-073",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -812,7 +1078,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-074",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1080绿光" },
     sku: "GB-074",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -823,7 +1089,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-075",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1080蓝光" },
     sku: "GB-075",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -834,7 +1100,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-076",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1044红光" },
     sku: "GB-076",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -845,7 +1111,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-077",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1044绿光" },
     sku: "GB-077",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -856,7 +1122,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-078",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1044蓝光" },
     sku: "GB-078",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -867,7 +1133,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-079",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1077红绿加灯" },
     sku: "GB-079",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -878,7 +1144,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-080",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1077紫绿" },
     sku: "GB-080",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -889,7 +1155,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-081",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1077蓝绿加灯" },
     sku: "GB-081",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -900,7 +1166,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-082",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "白色激光靶" },
     sku: "GB-082",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -911,7 +1177,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-083",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1073内穿红光加灯" },
     sku: "GB-083",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -922,7 +1188,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-084",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1073内穿绿光加灯" },
     sku: "GB-084",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -933,7 +1199,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-085",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1073内穿紫光加灯" },
     sku: "GB-085",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -944,7 +1210,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-086",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "1073内穿蓝光加灯" },
     sku: "GB-086",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -955,7 +1221,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-087",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "7020内穿红光加灯" },
     sku: "GB-087",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -966,7 +1232,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-088",
-    category: "hardware",
+    category: "laser",
     name: { en: "Laser Boresighter / Trainer", zh: "7020内穿绿光加灯" },
     sku: "GB-088",
     desc: { en: "Laser boresighter and dry-fire training tool for zeroing and practice without live ammunition.", zh: "激光校准仪/训练器，可见光激光、多口径适配，免弹药归零与训练。" },
@@ -977,7 +1243,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-089",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target APP", zh: "三环靶APP" },
     sku: "APP",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },
@@ -988,7 +1254,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-090",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target APP", zh: "七环靶APP" },
     sku: "APP",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },
@@ -999,7 +1265,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-091",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target APP", zh: "蓝牙靶APP" },
     sku: "APP",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },
@@ -1010,7 +1276,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-092",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target", zh: "九宫格" },
     sku: "GB-092",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },
@@ -1021,7 +1287,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-093",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target APP", zh: "十人靶APP" },
     sku: "APP",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },
@@ -1032,7 +1298,7 @@ window.GUNBASE_PRODUCTS = [
   },
   {
     id: "GB-094",
-    category: "hardware",
+    category: "laser",
     name: { en: "Electronic Training Target APP", zh: "训练弹APP" },
     sku: "APP",
     desc: { en: "Smart electronic target system with mobile-app scoring and shot analysis for training and qualification.", zh: "电子靶系统，手机 App 计分与弹着分析，适用于训练与考核。" },

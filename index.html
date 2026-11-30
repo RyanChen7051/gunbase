@@ -1,14 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>GunBase 火械基地 — Tactical Optics · First Aid · Gear</title>
   <meta name="description" content="GunBase 火械基地: tactical scopes, night-vision &amp; thermal optics, battlefield first-aid (TCCC) courses and field-grade gear. B2B supplier, FOB/EXW, worldwide shipping. Request a quote online." />
-  <meta name="theme-color" content="#0a0c0a" />
+  <meta name="theme-color" content="#0b0c0b" />
   <link rel="canonical" href="https://gunbase-optics.com/" />
   <link rel="alternate" hreflang="en" href="https://gunbase-optics.com/" />
   <link rel="alternate" hreflang="zh" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="es" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="pt" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="fr" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="ar" href="https://gunbase-optics.com/" />
+  <link rel="alternate" hreflang="hi" href="https://gunbase-optics.com/" />
   <link rel="alternate" hreflang="x-default" href="https://gunbase-optics.com/" />
   <!-- Open Graph (social share preview) -->
   <meta property="og:type" content="website" />
@@ -24,6 +31,10 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <!-- Condensed display face, self-hosted: a Windows visitor has no Avenir/DIN,
+       and a webfont that never loads silently falls back to a wide grotesque. -->
+  <link rel="preload" href="assets/fonts/barlowsemi-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/barlowbold-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
   <!-- Structured data: Organization (rich result signal) -->
   <script type="application/ld+json">
@@ -34,10 +45,34 @@
     "alternateName": "GunBase",
     "url": "https://gunbase-optics.com/",
     "logo": "https://gunbase-optics.com/assets/og-image.png",
-    "description": "B2B supplier of tactical rifle scopes, red dot sights, LPVO, sniper scopes, night-vision devices, thermal imagers, weapon lights, laser boresighters, electronic targets, battlefield first-aid (TCCC) courses, and field-grade tactical gear. FOB/EXW, worldwide shipping.",
+    "description": "B2B supplier of tactical rifle scopes, red dot sights, LPVO, sniper scopes, night-vision devices, thermal imagers, tactical lighting (weapon lights and flashlights), laser boresighters, electronic targets, battlefield first-aid (TCCC) courses, and field-grade tactical gear. FOB/EXW, worldwide shipping.",
     "areaServed": ["Europe", "Middle East", "Worldwide"],
-    "knowsAbout": ["Tactical Optics", "Rifle Scopes", "Red Dot Sight", "Night Vision", "Thermal Imaging", "TCCC First Aid", "Tactical Gear", "Plate Carrier", "Weapon Lights", "Laser Boresighter", "Training Targets", "Hardware Parts", "OEM/ODM Customization", "Custom Parts & Accessories", "Auxiliary Materials"]
+    "knowsAbout": ["Tactical Optics", "Rifle Scopes", "Red Dot Sight", "Night Vision", "Thermal Imaging", "TCCC First Aid", "Tactical Gear", "Plate Carrier", "Tactical Lighting", "Weapon Lights", "Laser Boresighter", "Training Targets", "Laser Training", "Scope, Laser & Tactical Light Mounts", "Firearm Accessories", "Unmanned Systems", "Tactical Drones", "OEM/ODM Customization", "Custom Parts & Accessories", "Auxiliary Materials"]
   }
+  </script>
+  <!-- Inline logo fallback: a transient CDN/TLS failure must never leave a broken-image box.
+       First retry with a cache-busting URL; if that also fails, swap in an inline SVG wordmark. -->
+  <script>
+  window.gbLogoFallback = (function () {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 217">' +
+      '<polygon points="10,44 138,4 600,44" fill="#ffffff"/>' +
+      '<polygon points="590,173 462,213 10,173" fill="#ffffff"/>' +
+      '<text x="300" y="142" text-anchor="middle" font-family="Georgia,Times New Roman,serif" ' +
+      'font-size="92" font-weight="900" fill="#ffffff">GUNBASE</text>' +
+      '</svg>';
+    var inline = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return function (el) {
+      if (!el || el.getAttribute('data-gb-fallback')) return;
+      if (!el.getAttribute('data-gb-retry')) {
+        el.setAttribute('data-gb-retry', '1');
+        var base = (el.getAttribute('src') || '').split('?')[0];
+        el.src = base + '?retry=' + Date.now();
+        return;
+      }
+      el.setAttribute('data-gb-fallback', '1');
+      el.src = inline;
+    };
+  })();
   </script>
 </head>
 <body>
@@ -51,72 +86,102 @@
   <!-- SEO fallback: keyword-rich content for crawlers that do not execute JS -->
   <noscript>
     <div style="max-width:900px;margin:24px auto;padding:0 20px;color:#cfd6d2;font-family:system-ui,sans-serif;line-height:1.6">
-      <h2 style="color:#f5a623">GunBase 火械基地 — Tactical Optics, First Aid &amp; Gear</h2>
-      <p>GunBase is a B2B supplier of precision <strong>tactical rifle scopes</strong>, <strong>red dot sights</strong>, LPVO, sniper scopes, <strong>night-vision devices</strong>, <strong>thermal imagers</strong>, battlefield <strong>first-aid (TCCC) courses</strong>, field-grade <strong>tactical gear</strong> including plate carriers, tactical helmets, tactical backpacks, tactical belts and chest rigs, plus <strong>hardware parts &amp; accessories</strong>: weapon lights, tactical flashlights, laser boresighters and trainers, electronic training targets and scope accessories, plus additional <strong>partner-supplied products</strong> and <strong>OEM / ODM custom products</strong>, <strong>custom-made parts</strong>, spare accessories and auxiliary materials. Custom projects are handled case by case - contact our sales window directly to discuss drawings, specifications, MOQ and quotations. We serve distributors, law-enforcement and outdoor retailers worldwide with FOB/EXW terms and worldwide shipping. Enable JavaScript to browse the full catalog and request a quote online.</p>
+      <h2 style="color:#dda74e">GunBase 火械基地 — Tactical Optics, First Aid &amp; Gear</h2>
+      <p>GunBase is a B2B supplier of precision <strong>tactical rifle scopes</strong>, <strong>red dot sights</strong>, LPVO, sniper scopes, <strong>night-vision devices</strong>, <strong>thermal imagers</strong>, battlefield <strong>first-aid (TCCC) courses</strong>, field-grade <strong>tactical gear</strong> including plate carriers, tactical helmets, tactical backpacks, tactical belts and chest rigs, plus <strong>tactical lighting</strong> (weapon lights and tactical flashlights), <strong>laser training</strong> (laser boresighters, training cartridges and electronic targets), <strong>metal parts</strong>, <strong>firearm accessories</strong> and <strong>unmanned tactical systems</strong>, plus additional <strong>partner-supplied products</strong> and <strong>OEM / ODM custom products</strong>, <strong>custom-made parts</strong>, spare accessories and auxiliary materials. Custom projects are handled case by case - contact our sales window directly to discuss drawings, specifications, MOQ and quotations. We serve distributors, law-enforcement and outdoor retailers worldwide with FOB/EXW terms and worldwide shipping. Enable JavaScript to browse the full catalog and request a quote online.</p>
     </div>
   </noscript>
 
-  <!-- Top bar -->
+  <!-- ============ Top bar ============ -->
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="brand" href="#top">
-        <img class="brand__logo" src="assets/logo-white.png" alt="GUNBASE 火械基地" />
+        <img class="brand__logo" src="assets/logo-white.png" width="600" height="217" alt="GUNBASE 火械基地" onerror="gbLogoFallback(this)" />
         <span class="brand__sub" data-i18n="brand_sub">火械基地</span>
       </a>
       <nav class="nav">
         <a href="#catalog" data-i18n="nav_catalog">Catalog</a>
-        <a href="#inquiry" data-i18n="nav_inquiry">Inquiry</a>
         <a href="#terms" data-i18n="nav_terms">Trade Terms</a>
+        <a href="#inquiry" data-i18n="nav_inquiry">Inquiry</a>
         <a href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
-      <button class="langbtn" id="langBtn">中文</button>
+      <div class="langpick" id="langPick">
+        <button class="langpick__btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <span class="langpick__globe" aria-hidden="true">◎</span><span id="langCode">EN</span><span class="langpick__caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="langpick__menu" id="langMenu" role="listbox" aria-label="Select language" aria-hidden="true"></div>
+      </div>
     </div>
   </header>
 
-  <!-- Hero -->
+  <!-- ============ 01 · Hero ============ -->
   <section class="hero" id="top">
-    <div class="hero__bg"></div>
-    <svg class="hero__cross" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="100" cy="100" r="94" stroke="#f5a623" stroke-width="1" opacity=".45"/>
-      <circle cx="100" cy="100" r="72" stroke="#f5a623" stroke-width="1" stroke-dasharray="2 7" opacity=".5"/>
-      <line x1="100" y1="2" x2="100" y2="42" stroke="#f5a623" stroke-width="1.5" opacity=".7"/>
-      <line x1="100" y1="158" x2="100" y2="198" stroke="#f5a623" stroke-width="1.5" opacity=".7"/>
-      <line x1="2" y1="100" x2="42" y2="100" stroke="#f5a623" stroke-width="1.5" opacity=".7"/>
-      <line x1="158" y1="100" x2="198" y2="100" stroke="#f5a623" stroke-width="1.5" opacity=".7"/>
-      <circle cx="100" cy="100" r="7" fill="#f5a623" opacity=".9"/>
-      <circle cx="100" cy="100" r="3" fill="#0a0c0a"/>
-    </svg>
-    <div class="wrap">
-      <img class="hero__logo" src="assets/logo-white.png" alt="GUNBASE 火械基地" />
-      <h1 class="display" data-i18n="hero_title">TACTICAL OPTICS · FIRST AID · GEAR</h1>
-      <div class="rule"></div>
-      <p class="hero__sub" data-i18n="hero_sub">Precision scopes, battlefield first-aid training, and field-grade tactical equipment. Built for professionals.</p>
-      <div class="hero__langs">
-        <span class="hl-en">EN</span> Tactical Optics · First Aid · Gear
-        <span class="hl-sep">/</span>
-        <span class="hl-zh">中文</span> 战术光学 · 战场急救 · 战术装备
+    <div class="hero__bg"><img src="assets/film-poster.jpg" width="1280" height="720" alt="" fetchpriority="high" /></div>
+    <div class="hero__grid" aria-hidden="true"></div>
+    <span class="cor cor--tl" aria-hidden="true"></span>
+    <span class="cor cor--tr" aria-hidden="true"></span>
+    <span class="cor cor--bl" aria-hidden="true"></span>
+    <span class="cor cor--br" aria-hidden="true"></span>
+    <span class="vmeta" aria-hidden="true">B2B SUPPLY · FOB / EXW · 40+ MARKETS</span>
+
+    <div class="wrap hero__in">
+      <div class="kick">
+        <span>01 / GUNBASE 2026</span>
+        <i aria-hidden="true"></i>
+        <span class="kick__2" data-i18n="hero_tagline">GUNBASE ARMED DEFENSE ESTATE</span>
       </div>
+      <h1 class="display" data-i18n="hero_title">OPTICS · FIREARMS · AMMUNITION · GEAR</h1>
+      <p class="hero__sub" data-i18n="hero_sub">Precision optics, firearms, ammunition, battlefield first-aid training and field-grade tactical equipment. Built for professionals.</p>
       <div class="hero__cta">
-        <a class="btn" href="#catalog" data-i18n="hero_cta_catalog">Browse Catalog</a>
-        <a class="btn btn--accent" href="#inquiry" data-i18n="hero_cta_inquiry">Start Inquiry</a>
+        <a class="btn btn--p" href="#catalog" data-i18n="hero_cta_catalog">Browse Catalog</a>
+        <a class="btn btn--g" href="#inquiry" data-i18n="hero_cta_inquiry">Start Inquiry</a>
       </div>
-      <div class="hero__stats">
-        <div class="hero__stat"><b>6</b><span data-i18n="hero_stat_cat">Product Lines</span></div>
-        <div class="hero__stat"><b>FOB/EXW</b><span data-i18n="hero_stat_ship">Worldwide Shipping</span></div>
-        <div class="hero__stat"><b>50%</b><span data-i18n="hero_stat_dep">Deposit to Start</span></div>
+    </div>
+
+    <div class="hbar">
+      <div class="wrap hbar__in">
+        <div class="hbar__c"><b id="catCount">12</b><span data-i18n="hero_stat_cat">Product Lines</span></div>
+        <div class="hbar__c"><b>160+</b><span data-i18n="hero_stat_sku">SKUs on file</span></div>
+        <div class="hbar__c"><b>FOB/EXW</b><span data-i18n="hero_stat_ship">Worldwide Shipping</span></div>
+        <div class="hbar__c"><b>8</b><span data-i18n="hero_stat_lang">Languages</span></div>
       </div>
     </div>
   </section>
 
-  <!-- Catalog -->
-  <section class="section" id="catalog">
+  <!-- Legal / age notice (plain wording, not copied from any other site) -->
+  <section class="section--notice" id="legal-notice">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="nav_catalog">Catalog</p>
-      <h2 class="display" style="font-size:clamp(26px,5vw,46px)">PRODUCT CATALOG</h2>
-      <div class="rule"></div>
+      <div class="notice" role="note">
+        <span class="notice__mark" aria-hidden="true">!</span>
+        <div class="notice__body">
+          <p class="notice__title" data-i18n="legal_notice_title">LEGAL &amp; AGE NOTICE</p>
+          <p class="notice__text" data-i18n="legal_notice_text">You must be at least 18 years old, or older where required by law, to use this site. Regulated products may carry higher age limits and are subject to the laws of your country and of your state, province, city, county or other local jurisdiction. Check and comply with all applicable requirements before submitting an inquiry or order. By continuing, you confirm that you meet them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <div class="tabs" id="tabs"></div>
+  <!-- ============ 02 · Category directory ============ -->
+  <section class="sec" id="catalog">
+    <div class="wrap">
+      <div class="sec__hd">
+        <div>
+          <p class="eyebrow"><b>02</b><span data-i18n="nav_catalog">Catalog</span></p>
+          <h2 class="display" data-i18n="h_catalog">PRODUCT CATALOG</h2>
+        </div>
+        <div class="side">
+          <span data-i18n="cat_pick">Choose a category to explore</span><br>
+          160+ <span data-i18n="hero_stat_sku">SKUs on file</span>
+        </div>
+      </div>
+      <!-- 01–N numbered index. Every entry is built from GUNBASE_CATEGORIES,
+           so the products always stay under their original category. -->
+      <div class="cats" id="tabs"></div>
+    </div>
+  </section>
 
+  <!-- ============ 03 · Stock of the selected category ============ -->
+  <section class="sec sec--tint sec--stock" id="stock">
+    <div class="wrap">
       <div class="toolbar">
         <div class="search">
           <span aria-hidden="true">⌕</span>
@@ -125,133 +190,187 @@
         <span class="count" id="count"></span>
       </div>
 
+      <div id="seriesHead" class="serieshead" hidden></div>
       <div class="grid" id="grid"></div>
       <p id="noResult" class="count" style="display:none" data-i18n="no_result">No products match your search.</p>
     </div>
   </section>
 
-  <!-- Inquiry -->
-  <section class="section section--ink" id="inquiry">
+  <!-- ============ 04 · Brand film ============ -->
+  <section class="sec" id="film">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="nav_inquiry">Inquiry</p>
-      <h2 class="display" style="font-size:clamp(26px,5vw,46px)">REQUEST A QUOTE</h2>
-      <div class="rule"></div>
-      <p data-i18n="form_intro" style="color:#d8d5cc;max-width:640px">Tell us about your requirement. We typically reply within 2 business days.</p>
-
-      <form id="inquiryForm" style="margin-top:24px" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label data-i18n="f_company">Company / 公司名称</label>
-            <input name="company" type="text" autocomplete="organization" />
-            <span class="err" data-i18n="req_required">This field is required.</span>
-          </div>
-          <div class="field">
-            <label data-i18n="f_contact">Contact Person / 联系人</label>
-            <input name="contact" type="text" autocomplete="name" />
-            <span class="err" data-i18n="req_required">This field is required.</span>
-          </div>
-          <div class="field">
-            <label data-i18n="f_email">Email / 邮箱</label>
-            <input name="email" type="email" autocomplete="email" />
-            <span class="err" data-i18n="req_email">Please enter a valid email address.</span>
-          </div>
-          <div class="field">
-            <label data-i18n="f_phone">Phone / 电话</label>
-            <input name="phone" type="tel" autocomplete="tel" />
-            <span class="err" data-i18n="req_required">This field is required.</span>
-          </div>
-          <div class="field">
-            <label data-i18n="f_country">Country / 国家地区</label>
-            <input name="country" type="text" autocomplete="country-name" />
-            <span class="err" data-i18n="req_required">This field is required.</span>
-          </div>
-          <div class="field">
-            <label><span data-i18n="f_delivery">Expected Delivery / 期望交期</span> <span class="opt" data-i18n="f_optional">(optional)</span></label>
-            <input name="delivery" type="text" placeholder="e.g. 2026-08 / ASAP" />
-          </div>
-
-          <div class="field field--full">
-            <label data-i18n="f_products">Required Products / 需求产品</label>
-            <ul class="inquiry-list" id="inquiryList"></ul>
-            <span class="err" id="cartErr" data-i18n="req_cart">Please add at least one product to your inquiry.</span>
-          </div>
-
-          <div class="field field--full">
-            <label data-i18n="f_trade">Trade Term / 贸易条款</label>
-            <div class="radio-row" id="tradeRow"></div>
-            <span class="err" data-i18n="req_trade">Please select a trade term.</span>
-          </div>
-
-          <div class="field field--full">
-            <label><span data-i18n="f_message">Message / 备注</span> <span class="opt" data-i18n="f_optional">(optional)</span></label>
-            <textarea name="message" rows="4" placeholder=""></textarea>
-          </div>
+      <div class="sec__hd">
+        <div>
+          <p class="eyebrow"><b>04</b><span data-i18n="film_eyebrow">BRAND FILM</span></p>
+          <h2 class="display" data-i18n="h_film">GUNBASE BRAND FILM</h2>
         </div>
+        <div class="side">1:50 · 9:16<br><span data-i18n="film_note">Best viewed with sound</span></div>
+      </div>
+      <p class="film__lead" data-i18n="film_lead">Watch the official GunBase brand film.</p>
 
-        <div style="margin-top:18px">
-          <button type="submit" class="btn btn--accent" data-i18n="submit">Submit Inquiry</button>
-        </div>
-      </form>
+      <!-- Collapsed state is pure typography (no poster image): the hero already
+           carries the film still, and repeating it here reads as a mistake.
+           On click the band expands into the 16:9 player and starts. -->
+      <div class="film" id="filmFrame">
+        <video id="filmVideo" class="film__video"
+               data-src="assets/gunbase-brand-film.mp4"
+               poster="assets/film-poster.jpg"
+               preload="none" playsinline webkit-playsinline
+               width="1280" height="720" aria-label="GUNBASE brand film"></video>
+        <button class="film__play" id="filmPlay" type="button" aria-label="Play brand film">
+          <span class="film__core"><i class="film__playicon" aria-hidden="true"></i></span>
+          <span class="film__txt">
+            <b class="film__playlabel" data-i18n="film_play">PLAY BRAND FILM</b>
+            <em class="film__playmeta">GunBase 2026 · 1:50</em>
+          </span>
+          <span class="film__side">FIG. 04 — FIELD TEST</span>
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- Terms -->
-  <section class="section" id="terms">
+  <!-- ============ 05 · Trade terms ============ -->
+  <section class="sec sec--tint" id="terms">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="nav_terms">Trade Terms</p>
-      <h2 class="display" style="font-size:clamp(26px,5vw,46px)">TRADE & PAYMENT</h2>
-      <div class="rule"></div>
+      <div class="sec__hd">
+        <div>
+          <p class="eyebrow"><b>05</b><span data-i18n="nav_terms">Trade Terms</span></p>
+          <h2 class="display" data-i18n="h_terms">TRADE &amp; PAYMENT</h2>
+        </div>
+        <div class="side">
+          <span data-i18n="t_methods_h">Incoterms</span><br>FOB / EXW
+        </div>
+      </div>
+
       <div class="terms">
         <div class="term">
           <h4 data-i18n="t_deposit_h">Deposit</h4>
           <p class="big">50%</p>
           <p data-i18n="terms_deposit">50% deposit to confirm the order.</p>
         </div>
-        <div class="term" style="border-color:var(--ink)">
+        <div class="term">
           <h4 data-i18n="t_balance_h">Balance</h4>
           <p class="big">50%</p>
           <p data-i18n="terms_balance">50% balance paid before shipment.</p>
         </div>
-        <div class="term" style="border-color:var(--ink)">
+        <div class="term">
           <h4 data-i18n="t_methods_h">Incoterms</h4>
           <p class="big">FOB / EXW</p>
           <p data-i18n="terms_methods">Incoterms: FOB or EXW.</p>
         </div>
-        <div class="term" style="border-color:var(--ink)">
+        <div class="term">
           <h4 data-i18n="t_note_h">Note</h4>
-          <p data-i18n="terms_note">Final price, lead time and shipping are confirmed by proforma invoice.</p>
+          <p data-i18n="terms_note">Final pricing is agreed privately with our sales team; lead time and shipping are confirmed by proforma invoice.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Contact -->
-  <section class="section" id="contact">
+  <!-- ============ 06 · Inquiry ============ -->
+  <section class="sec" id="inquiry">
     <div class="wrap">
-      <p class="eyebrow" data-i18n="contact_eyebrow">Contact</p>
-      <h2 class="display" style="font-size:clamp(26px,5vw,46px)">CONTACT US</h2>
-      <div class="rule"></div>
-      <p data-i18n="contact_reply" style="color:var(--muted);max-width:640px">We reply within 2 business days.</p>
+      <div class="req">
+        <div class="req__l">
+          <p class="eyebrow"><b>06</b><span data-i18n="nav_inquiry">Inquiry</span></p>
+          <h2 class="display" data-i18n="h_inquiry">REQUEST A QUOTE</h2>
+          <p data-i18n="form_intro">Tell us about your requirement. We typically reply within 2 business days.</p>
+          <p class="mail">sales@gunbase-optics.com</p>
+          <div class="chips">
+            <span class="chip">B2B only</span>
+            <span class="chip">FOB / EXW</span>
+            <span class="chip">Sample OK</span>
+            <span class="chip">OEM / ODM</span>
+          </div>
+        </div>
 
-      <div class="terms" style="margin-top:20px">
+        <div class="req__r">
+          <form id="inquiryForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label data-i18n="f_company">Company / 公司名称</label>
+                <input name="company" type="text" autocomplete="organization" />
+                <span class="err" data-i18n="req_required">This field is required.</span>
+              </div>
+              <div class="field">
+                <label data-i18n="f_contact">Contact Person / 联系人</label>
+                <input name="contact" type="text" autocomplete="name" />
+                <span class="err" data-i18n="req_required">This field is required.</span>
+              </div>
+              <div class="field">
+                <label data-i18n="f_email">Email / 邮箱</label>
+                <input name="email" type="email" autocomplete="email" />
+                <span class="err" data-i18n="req_email">Please enter a valid email address.</span>
+              </div>
+              <div class="field">
+                <label data-i18n="f_phone">Phone / 电话</label>
+                <input name="phone" type="tel" autocomplete="tel" />
+                <span class="err" data-i18n="req_required">This field is required.</span>
+              </div>
+              <div class="field">
+                <label data-i18n="f_country">Country / 国家地区</label>
+                <input name="country" type="text" autocomplete="country-name" />
+                <span class="err" data-i18n="req_required">This field is required.</span>
+              </div>
+              <div class="field">
+                <label><span data-i18n="f_delivery">Expected Delivery / 期望交期</span> <span class="opt" data-i18n="f_optional">(optional)</span></label>
+                <input name="delivery" type="text" data-i18n-ph="f_delivery_ph" placeholder="e.g. 2026-08 / ASAP" />
+              </div>
+
+              <div class="field field--full">
+                <label data-i18n="f_products">Required Products / 需求产品</label>
+                <ul class="inquiry-list" id="inquiryList"></ul>
+                <span class="err" id="cartErr" data-i18n="req_cart">Please add at least one product to your inquiry.</span>
+              </div>
+
+              <div class="field field--full">
+                <label data-i18n="f_trade">Trade Term / 贸易条款</label>
+                <div class="radio-row" id="tradeRow"></div>
+                <span class="err" data-i18n="req_trade">Please select a trade term.</span>
+              </div>
+
+              <div class="field field--full">
+                <label><span data-i18n="f_message">Message / 备注</span> <span class="opt" data-i18n="f_optional">(optional)</span></label>
+                <textarea name="message" rows="3" placeholder=""></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn--p btn--block" data-i18n="submit">Submit Inquiry</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 07 · Contact ============ -->
+  <section class="sec sec--tint" id="contact">
+    <div class="wrap">
+      <div class="sec__hd">
+        <div>
+          <p class="eyebrow"><b>07</b><span data-i18n="contact_eyebrow">Contact</span></p>
+          <h2 class="display" data-i18n="h_contact">CONTACT US</h2>
+        </div>
+        <div class="side" data-i18n="contact_reply">We reply within 2 business days.</div>
+      </div>
+
+      <div class="terms">
         <div class="term">
           <h4 data-i18n="contact_email_h">Email</h4>
-          <p class="big" style="font-size:20px;word-break:break-all" id="contactEmailText">3531885069@qq.com</p>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-            <a class="btn btn--sm" id="contactEmailBtn" href="mailto:3531885069@qq.com" data-i18n="contact_email_us">Email Us</a>
-            <button type="button" class="btn btn--sm btn--ghost" id="copyEmailBtn" data-i18n="contact_copy">Copy</button>
+          <p class="big big--mail" id="contactEmailText">sales@gunbase-optics.com</p>
+          <div class="term__acts">
+            <a class="btn btn--sm btn--p" id="contactEmailBtn" href="mailto:sales@gunbase-optics.com" data-i18n="contact_email_us">Email Us</a>
+            <button type="button" class="btn btn--sm btn--g" id="copyEmailBtn" data-i18n="contact_copy">Copy</button>
           </div>
         </div>
         <div class="term" id="contactWaCard" style="display:none">
           <h4 data-i18n="contact_wa_h">WhatsApp</h4>
-          <p class="big" style="font-size:20px" id="contactWaNumber">—</p>
+          <p class="big big--mail" id="contactWaNumber">—</p>
           <p data-i18n="contact_wa_hint">Fastest channel for quotations &amp; samples.</p>
-          <a class="btn btn--sm" id="contactWaBtn" href="#" target="_blank" rel="noopener" style="margin-top:10px;background:#25D366;border-color:#25D366;color:#08110b" data-i18n="contact_wa_us">Chat on WhatsApp</a>
+          <a class="btn btn--sm btn--wa" id="contactWaBtn" href="#" target="_blank" rel="noopener" data-i18n="contact_wa_us">Chat on WhatsApp</a>
         </div>
         <div class="term">
           <h4 data-i18n="contact_co_h">Company</h4>
           <p id="contactCompany">Gun Base INC. (GunBase 火械基地)</p>
-          <p id="contactHours" style="margin-top:6px"></p>
+          <p id="contactHours"></p>
         </div>
         <div class="term">
           <h4 data-i18n="contact_addr_h">Address</h4>
@@ -262,21 +381,32 @@
   </section>
 
   <footer class="footer">
-    <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <span data-i18n="footer_text">© GUNBASE TACTICAL SUPPLY. All rights reserved.</span>
-      <a href="admin.html" data-i18n="footer_admin">Seller Admin</a>
+    <div class="wrap">
+      <span class="mono" data-i18n="footer_text">© GUNBASE TACTICAL SUPPLY. All rights reserved.</span>
+      <span class="mono mono--legal" data-i18n="legal_notice_title">LEGAL &amp; AGE NOTICE</span>
+      <a class="mono fr" href="admin.html" data-i18n="footer_admin">Seller Admin</a>
     </div>
   </footer>
 
-  <!-- Floating controls: WhatsApp / Home & Update -->
+  <!-- Floating controls: WhatsApp / Home / Back / Update -->
   <a class="fab fab--wa" id="waBtn" href="#" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp" style="display:none">
-    <svg viewBox="0 0 32 32" width="22" height="22" fill="#08110b" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.6 27l5.3-1.7c1.9 1.1 4 1.7 6.1 1.7 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-3.1 1 1-3-.3-.4a9 9 0 0 1-1.4-4.8c0-5 4.1-9 9.2-9s9.2 4 9.2 9-4.1 8.9-9.2 8.9zm5-6.7c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1a7.4 7.4 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.6l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8 1 3.8.8.6-.1 1.7-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.5-.4z"/></svg>
+    <svg viewBox="0 0 32 32" width="21" height="21" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.6 27l5.3-1.7c1.9 1.1 4 1.7 6.1 1.7 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-3.1 1 1-3-.3-.4a9 9 0 0 1-1.4-4.8c0-5 4.1-9 9.2-9s9.2 4 9.2 9-4.1 8.9-9.2 8.9zm5-6.7c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1a7.4 7.4 0 0 1-3.7-3.2c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.6l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.6s1.1 3 1.3 3.2c.2.2 2.2 3.4 5.4 4.8 2 .9 2.8 1 3.8.8.6-.1 1.7-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.5-.4z"/></svg>
   </a>
-  <button class="fab" id="homeBtn" aria-label="home" title="Home">⌂</button>
-  <button class="fab" id="updateBtn" aria-label="update" title="Update"><span class="fab__spin">↻</span></button>
+  <button class="fab" id="homeBtn" data-tip="Home" aria-label="Home" title="Home">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.8 9.6V20h12.4V9.6"/><path d="M10 20v-5.4h4V20"/></svg>
+  </button>
+  <button class="fab" id="backBtn" data-tip="Back" aria-label="back" title="Back">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>
+  </button>
+  <button class="fab" id="updateBtn" data-tip="Refresh" aria-label="update" title="Update">
+    <span class="fab__spin"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.8 4.2v4.6h-4.6"/></svg></span>
+  </button>
 
   <!-- Cart toggle -->
-  <button class="cart-toggle" id="cartToggle" aria-label="cart">⌧<span class="badge" id="cartBadge" style="display:none">0</span></button>
+  <button class="cart-toggle" id="cartToggle" aria-label="cart" title="Inquiry cart">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4.5h8l1 3.2H7z"/><path d="M6.4 7.7h11.2l-.9 12.3H7.3z"/><path d="M9.6 11.4v5"/><path d="M14.4 11.4v5"/></svg>
+    <span class="badge" id="cartBadge" style="display:none">0</span>
+  </button>
 
   <!-- Cart drawer -->
   <div class="drawer-mask" id="drawerMask"></div>
@@ -288,8 +418,8 @@
     <div class="drawer__body" id="drawerBody"></div>
     <div class="drawer__foot">
       <div class="drawer__total"><span data-i18n="cart_total_items">Total items</span><span id="cartTotal">0</span></div>
-      <button class="btn btn--sm" id="cartClear" data-i18n="cart_clear">Clear</button>
-      <button class="btn btn--accent btn--block" id="cartCheckout" data-i18n="cart_checkout">Fill Inquiry Form</button>
+      <button class="btn btn--sm btn--g" id="cartClear" data-i18n="cart_clear">Clear</button>
+      <button class="btn btn--p btn--block" id="cartCheckout" data-i18n="cart_checkout">Fill Inquiry Form</button>
     </div>
   </aside>
 
@@ -298,16 +428,16 @@
     <div class="modal">
       <div class="modal__head">
         <h3 data-i18n="submit_ok_title">Inquiry Ready</h3>
-        <button class="drawer__close" id="modalClose" style="color:#fff" aria-label="close">×</button>
+        <button class="drawer__close" id="modalClose" aria-label="close">×</button>
       </div>
       <div class="modal__body">
         <p data-i18n="submit_ok_text">Choose how to send your inquiry to our sales team:</p>
-        <p id="modalSummary" style="font-size:13px;color:var(--muted)"></p>
+        <p id="modalSummary"></p>
       </div>
       <div class="modal__foot">
-        <button class="btn btn--accent" id="sendEmail" data-i18n="send_email">Open Email</button>
-        <button class="btn" id="sendWa" target="_blank" rel="noopener" style="display:none;background:#25D366;border-color:#25D366;color:#08110b">WhatsApp</button>
-        <button class="btn btn--ghost" id="printPdf" data-i18n="download_pdf">Print / Save PDF</button>
+        <button class="btn btn--p" id="sendEmail" data-i18n="send_email">Open Email</button>
+        <button class="btn btn--wa" id="sendWa" target="_blank" rel="noopener" style="display:none">WhatsApp</button>
+        <button class="btn btn--g" id="printPdf" data-i18n="download_pdf">Print / Save PDF</button>
       </div>
     </div>
   </div>
@@ -317,7 +447,7 @@
     <div class="modal modal--wide">
       <div class="modal__head">
         <h3 data-i18n="detail_title">Product Detail</h3>
-        <button class="drawer__close" id="detailClose" style="color:#fff" aria-label="close">×</button>
+        <button class="drawer__close" id="detailClose" aria-label="close">×</button>
       </div>
       <div class="modal__body" id="detailBody"></div>
     </div>
@@ -325,10 +455,34 @@
 
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/i18n-series.js"></script>
+  <script src="js/i18n-parts.js"></script>
+  <script src="js/s2t.js"></script>
   <script src="js/products.js"></script>
   <script src="js/coming-soon.js"></script>
   <script src="js/scope-switch.js"></script>
   <script src="js/other-products.js"></script>
+  <script src="js/partner-scopes.js"></script>
+  <script src="js/smart-glasses.js"></script>
+  <script src="js/thermal.js"></script>
+  <script src="js/mounts.js"></script>
+  <script src="js/series.js"></script>
   <script src="js/app.js"></script>
+  <!-- Brand film: load the 10MB MP4 only after an explicit user gesture -->
+  <script>
+  (function () {
+    var frame = document.getElementById("filmFrame");
+    var v = document.getElementById("filmVideo");
+    var btn = document.getElementById("filmPlay");
+    if (!frame || !v || !btn) return;
+    btn.addEventListener("click", function () {
+      if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
+      v.controls = true;
+      frame.classList.add("is-playing");
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* native controls remain available */ });
+    });
+  })();
+  </script>
 </body>
 </html>

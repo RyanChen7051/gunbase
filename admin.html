@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,7 +24,12 @@
   <header class="topbar">
     <div class="wrap topbar__inner">
       <a class="brand" href="index.html"><span class="brand__mark" data-i18n="brand">GUNBASE</span><span class="brand__sub" data-i18n="brand_sub">火械基地</span></a>
-      <button class="langbtn" id="langBtn">中文</button>
+      <div class="langpick" id="langPick">
+        <button class="langpick__btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+          <span class="langpick__globe" aria-hidden="true">◎</span><span id="langCode">EN</span><span class="langpick__caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="langpick__menu" id="langMenu" role="listbox" aria-label="Select language" aria-hidden="true"></div>
+      </div>
     </div>
   </header>
 
@@ -48,9 +53,10 @@
 
     <div class="cols">
       <strong data-i18n="admin_cols">Expected columns (first row = header):</strong><br/>
-      <code>id</code> <code>category</code> (scopes/firstaid/gear) <code>name_en</code> <code>name_zh</code> <code>sku</code>
+      <code>id</code> <code>category</code> (scopes/thermal/firearms/ammunition/accessories/firstaid/gear/unmanned/laser/mounts/lighting/other/custom) <code>series</code> (accessories only) <code>name_en</code> <code>name_zh</code> <code>sku</code>
       <code>desc_en</code> <code>desc_zh</code> <code>price</code> (0 = quote) <code>moq</code> <code>specs_en</code> <code>specs_zh</code> <code>image</code> (optional URL)
-      <div class="note" data-i18n="admin_note">category must be one of: scopes / firstaid / gear. price 0 = quote on request. image = optional image URL.</div>
+      <div class="note" data-i18n="admin_note">category must be one of: scopes / thermal / firstaid / gear / lighting / laser / mounts / accessories / unmanned / firearms / ammunition / other / custom. price 0 = quote on request. image = optional image URL.</div>
+      <div class="note">series is optional and only used by accessories (Firearm Parts): one of ar15 / ar10 / ak / hk416 / scar / mcx / aug / tavor / bren / galil / fal / mp5 / mpx / vector / uzi / p90 / evo3 / r700 / ai / barrett / trg / tikka / rpr / rem870 / m500 / benm4 / b1301 / ksg / m203 / m320 / mk19 / mgl / gp25 / m249 / m240 / pkm / m60 / glock / sigp / sw / ruger / spring / beretta / walther / hkp / czp / colt / browning / kimber. Leave empty to keep the part off the series wall.</div>
     </div>
 
     <div id="previewArea"></div>

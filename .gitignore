@@ -10,3 +10,6 @@ node_modules/
 # 不要把密钥/本地配置提交进来
 .env
 *.secret
+
+# 本地私有资料，绝不发布到公开仓库
+GunBase_PrivateEmail_*.png
