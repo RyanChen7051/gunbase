@@ -99,6 +99,13 @@
     var c = CATS.filter(function (x) { return x.id === id; })[0];
     return c ? t(c.key) : id;
   }
+  // Badges sit on a narrow strip over the product photo, so categories with a
+  // long full name carry a short label for that spot only.
+  function catShort(id) {
+    var c = CATS.filter(function (x) { return x.id === id; })[0];
+    if (!c) return id;
+    return c.shortKey ? t(c.shortKey) : t(c.key);
+  }
   // Inject machine-readable Product schema for all real (non-placeholder) items.
   // Google's JS renderer picks this up; helps product-level rich results.
   function injectProductSchema() {
@@ -298,6 +305,38 @@
     });
   }
 
+  // Rough width estimate: one CJK glyph counts 1, a Latin letter about 0.55.
+  // Above ~10 CJK-equivalents the label needs a smaller type size to stay on
+  // two lines inside the category tile.
+  function isLongCat(label) {
+    var w = 0;
+    for (var i = 0; i < label.length; i++) {
+      w += /[\u3000-\u9fff\uff00-\uffef]/.test(label.charAt(i)) ? 1 : 0.55;
+    }
+    return w > 10;
+  }
+
+  // A long CJK category name is split into two nowrap chunks, so the tile breaks
+  // at a word boundary instead of cutting 瞄准 / 镜 in half. Preference: the "、"
+  // when it already sits past the first third, otherwise the next 及 / 与 / 和.
+  function catNameHtml(label) {
+    if (!isLongCat(label)) return esc(label);
+    var cut = -1;
+    var p = label.indexOf("\u3001");
+    if (p >= 7) {
+      cut = p + 1;
+    } else if (p > 0) {
+      for (var i = 6; i < label.length - 4; i++) {
+        if ("\u53ca\u4e0e\u548c\u6216".indexOf(label.charAt(i)) > -1) { cut = i; break; }
+      }
+      if (cut < 0) cut = p + 1;
+    } else {
+      return esc(label);
+    }
+    return '<span class="nw">' + esc(label.slice(0, cut)) + "</span>" +
+           '<span class="nw">' + esc(label.slice(cut)) + "</span>";
+  }
+
   // ---------- category explorer (no "All Products" entry) ----------
   function renderTabs() {
     var tabs = $("#tabs");
@@ -324,7 +363,7 @@
           '<span class="cat__idx">' + (i < 9 ? "0" : "") + (i + 1) + "</span>" +
           '<span class="cat__num">' + esc(badge) + "</span>" +
         "</span>" +
-        '<span class="cat__name">' + esc(t(c.key)) + "</span>" +
+        '<span class="cat__name' + (isLongCat(t(c.key)) ? " is-long" : "") + '">' + catNameHtml(t(c.key)) + "</span>" +
         '<span class="cat__desc">' + esc(t(c.descKey)) + "</span>" +
         '<span class="cat__go">' + esc(t("cat_explore")) + "</span>";
       b.onclick = function () {
@@ -478,7 +517,7 @@
         '<div class="card__media">' + mediaInner +
           galleryHtml(p, "gb-thumbs--card") +
           wmHtml(p) +
-          '<span class="card__cat">' + esc(catLabel(p.category)) + '</span>' +
+          '<span class="card__cat">' + esc(catShort(p.category)) + '</span>' +
           (p.comingSoon ? '<span class="card__soon-badge">' + t("coming_soon") + '</span>' : '') +
         '</div>';
       var priceHtml = "";
@@ -590,7 +629,7 @@
     }
     body.innerHTML =
       '<div class="detail">' +
-      '<div class="detail__media">' + media + galleryHtml(p, "gb-thumbs--detail") + wmHtml(p) + '<span class="card__cat">' + esc(catLabel(p.category)) + '</span></div>' +
+      '<div class="detail__media">' + media + galleryHtml(p, "gb-thumbs--detail") + wmHtml(p) + '<span class="card__cat">' + esc(catShort(p.category)) + '</span></div>' +
       '<div class="detail__info">' +
         '<h3 class="detail__name">' + esc(loc(p.name)) +
           (sub(p.name) ? '<span class="card__name_zh">' + esc(sub(p.name)) + '</span>' : "") + '</h3>' +
