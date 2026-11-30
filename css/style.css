@@ -275,6 +275,134 @@ a { color: inherit; text-decoration: none; }
 }
 @media (max-width: 380px) { .cat__name { font-size: 14px; } .cat__name.is-long { font-size: 13px; } .cat__desc { font-size: 10.5px; } }
 
+/* ---------- Platform series (Firearm Parts → weapon family) ---------- */
+/* The series wall is denser than the product grid: 49 families have to stay
+   scannable, so the tiles are smaller and the grid packs more per row. */
+.grid.is-series { grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); gap: 12px; }
+.sgrid__group {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px;
+  margin: 10px 0 -2px; padding-top: 12px; border-top: 1px solid var(--line-2);
+}
+.sgrid__group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.sgrid__gname {
+  font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent); white-space: nowrap;
+}
+.sgrid__gline { flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+.sgrid__gnum { font: 800 10px/1 ui-monospace, Menlo, monospace; color: var(--muted-2); letter-spacing: .1em; }
+.sgrid--inline { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(198px, 1fr)); gap: 12px; }
+
+.scard {
+  position: relative; display: flex; flex-direction: column; text-align: left;
+  min-height: 106px; padding: 11px 12px 10px; overflow: hidden;
+  border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel) 70%);
+  color: var(--muted); cursor: pointer;
+  transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.scard::after {
+  content: ""; position: absolute; right: 7px; bottom: 7px; width: 8px; height: 8px;
+  border-right: 2px solid var(--line); border-bottom: 2px solid var(--line); pointer-events: none;
+}
+.scard:hover { transform: translateY(-2px); border-color: rgba(245,166,35,.5); box-shadow: var(--glow); }
+.scard:hover::after { border-color: var(--accent); }
+.scard__top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+.scard__idx { font: 800 10px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; color: var(--muted-2); }
+.scard__num {
+  font: 800 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .06em; white-space: nowrap;
+  color: var(--muted); border: 1px solid var(--line-2); border-radius: 20px; padding: 3px 6px;
+  background: rgba(10,12,10,.5);
+}
+.scard__name {
+  font-size: 14px; font-weight: 800; line-height: 1.28; color: var(--ink); letter-spacing: .01em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.scard__aka {
+  margin-top: 4px; font: 500 10.5px/1.4 ui-monospace, Menlo, monospace; color: var(--muted-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scard__go {
+  margin-top: auto; padding-top: 8px; display: flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted-2);
+}
+.scard__go::after { content: ""; width: 12px; height: 1px; background: currentColor; transition: width .18s ease; }
+.scard:hover .scard__go { color: var(--accent); }
+.scard:hover .scard__go::after { width: 20px; }
+
+/* Series page banner (one family open). Wall mode reuses the same shell. */
+.serieshead { margin: 0 0 20px; }
+.shead {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px;
+  background: radial-gradient(120% 140% at 0% 0%, rgba(245,166,35,.12), transparent 62%), var(--panel);
+}
+.serieshead--wall .shead { border-color: var(--line-2); background: linear-gradient(150deg, var(--panel-2), var(--panel) 70%); }
+.shead__main { min-width: 0; flex: 1 1 320px; }
+.shead__eyebrow {
+  margin: 0 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--accent);
+}
+.shead__title {
+  margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 1.1;
+  letter-spacing: .03em; text-transform: uppercase; color: var(--ink);
+}
+.shead__aka {
+  margin: 6px 0 0; font: 500 11.5px/1.5 ui-monospace, Menlo, monospace;
+  color: var(--muted-2); letter-spacing: .02em;
+}
+.shead__parts { margin: 10px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.shead__parts b {
+  font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid rgba(245,166,35,.3); border-radius: 20px; padding: 3px 8px;
+  align-self: center; white-space: nowrap;
+}
+.shead__hint { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.shead__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: 0 0 auto; }
+.shead__soon {
+  font: 800 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: .1em; white-space: nowrap;
+  color: var(--accent); border: 1px dashed rgba(245,166,35,.45); border-radius: 20px; padding: 5px 9px;
+}
+.shead__note { margin: 8px 2px 0; font-size: 11.5px; line-height: 1.6; color: var(--muted-2); }
+.shead__back {
+  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  background: transparent; border: 0; padding: 2px 0; color: var(--muted);
+  font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+}
+.shead__back:hover { color: var(--accent); }
+
+/* Part-category shelf shown inside a family that has no SKU yet. */
+.partsgrid {
+  grid-column: 1 / -1; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+}
+.pcard {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  min-height: 74px; padding: 12px 14px; text-align: center;
+  border: 1px dashed var(--line); border-radius: var(--radius-sm);
+  background: linear-gradient(160deg, rgba(245,166,35,.06), transparent 70%), var(--panel);
+}
+.pcard__name { font-size: 13.5px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.pcard__note {
+  font: 800 9px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted-2);
+}
+
+@media (max-width: 720px) {
+  .grid.is-series { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sgrid--inline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .partsgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pcard { min-height: 64px; padding: 10px 8px; }
+  .pcard__name { font-size: 12.5px; }
+  .scard { min-height: 96px; padding: 10px 11px; }
+  .scard__name { font-size: 13px; }
+  .scard__aka { font-size: 9.5px; }
+  .shead { padding: 14px 15px; gap: 14px; }
+  .shead__title { font-size: 21px; }
+  .shead__side { flex-direction: row; align-items: center; flex-wrap: wrap; width: 100%; }
+  .sgrid__gname { font-size: 10px; letter-spacing: .16em; }
+}
+
+
 .toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 28px; }
 .search {
   flex: 1 1 260px; display: flex; align-items: center; gap: 10px;

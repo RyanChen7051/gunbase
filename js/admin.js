@@ -63,6 +63,9 @@
     if (!h) return null;
     if (h.indexOf("id") !== -1 && h.length <= 4) return "id";
     if (h.indexOf("category") !== -1 || h === "cat") return "category";
+    // Platform family for Firearm Parts rows (ar15 / ak / glock …), so an
+    // uploaded parts sheet lands inside the right series instead of the wall.
+    if (h.indexOf("series") !== -1 || h.indexOf("family") !== -1 || h.indexOf("platform") !== -1) return "series";
     if (h.indexOf("sku") !== -1) return "sku";
     if (h.indexOf("image") !== -1 || h.indexOf("img") !== -1 || h.indexOf("url") !== -1 || h.indexOf("pic") !== -1) return "image";
     if (h.indexOf("spec") !== -1 && h.indexOf("zh") !== -1) return "specs_zh";
@@ -159,8 +162,8 @@
   }
 
   function downloadTemplate() {
-    var headers = ["id","category","name_en","name_zh","sku","desc_en","desc_zh","price","moq","specs_en","specs_zh","image"];
-    var example = ["GB-SC-001","scopes","1-6x24 LPVO Scope","1-6x24 战术变倍镜","GB-SC-001","FPP illum reticle.","第一焦平面照明分划。",289,20,"30mm tube","30mm 镜管","https://..."];
+    var headers = ["id","category","series","name_en","name_zh","sku","desc_en","desc_zh","price","moq","specs_en","specs_zh","image"];
+    var example = ["GB-AR-001","accessories","ar15","AR-15 16\" Barrel","AR-15 16 英寸枪管","GB-AR-001","4150 CMV, 1:7 twist, mid-length gas.","4150 钢，1:7 缠距，中长气动。",129,20,"16 in · 1/2x28","16 英寸 · 1/2x28","https://..."];
     var ws = XLSX.utils.aoa_to_sheet([headers, example]);
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "products");

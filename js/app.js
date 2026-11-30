@@ -11,6 +11,21 @@
   // Old links (#hardware) must keep working after the category was renamed.
   var CAT_ALIAS = { hardware: "laser", metal: "mounts" };
   function normCat(id) { return CAT_ALIAS[id] || id; }
+  // "#accessories/ar15" → { cat: "accessories", series: "ar15" }
+  function parseHash() {
+    var parts = (window.location.hash || "").replace(/^#/, "").split("/");
+    return { cat: normCat(parts[0] || ""), series: (parts[1] || "").toLowerCase() };
+  }
+  // Platform families ("series") are a second level under Firearm Parts:
+  // buyers pick the weapon family first, then the part. A category opts in by
+  // owning a series list, so a future category can reuse the same browser.
+  var SERIES = window.GUNBASE_SERIES || [];
+  var SGROUPS = window.GUNBASE_SERIES_GROUPS || [];
+  var SERIES_CATS = { accessories: true };
+  function seriesOf(catId) { return SERIES_CATS[catId] ? SERIES : []; }
+  function seriesById(id) {
+    return SERIES.filter(function (s) { return s.id === id; })[0] || null;
+  }
   var LANGS = window.GUNBASE_LANGS;
   var S2T = window.GUNBASE_S2T || { map: {}, words: [] };
 
@@ -29,13 +44,18 @@
     return first ? first.id : (CATS[0] ? CATS[0].id : "scopes");
   }
   var activeCat = defaultCat();
+  var activeSeries = null;          // null = series wall, otherwise a series id
   var searchTerm = "";
   var cart = loadCart();            // [{id, qty}]
   var lastInquiry = null;           // for modal email / print
 
   // ---------- helpers ----------
   function t(key) {
-    return (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]) || key;
+    // The series browser keeps its copy in a separate, small dictionary
+    // (js/i18n-series.js) so the main one does not grow for one feature.
+    var SG = window.I18N_SG || {};
+    return (I18N[lang] && I18N[lang][key]) || (SG[lang] && SG[lang][key]) ||
+           (I18N.en && I18N.en[key]) || (SG.en && SG.en[key]) || key;
   }
   // Product data carries only en / zh fields. pt / fr / ar / hi (and Spanish)
   // fall back to English; Traditional Chinese renders the Simplified source
@@ -352,8 +372,12 @@
     tabs.innerHTML = "";
     visible.forEach(function (c, i) {
       var n = counts[c.id] || 0;
+      // A category can be browsed through platform series instead of SKUs
+      // (Firearm Parts lists weapon families, each with its own parts list).
+      var sN = seriesOf(c.id).length;
       var badge = c.contactOnly ? t("cat_contact")
-        : (n ? n + " " + t(n === 1 ? "cat_unit_one" : "cat_unit") : t("cat_soon"));
+        : (n ? n + " " + t(n === 1 ? "cat_unit_one" : "cat_unit")
+             : (sN ? sN + " " + t("sg_unit") : t("cat_soon")));
       var b = document.createElement("button");
       b.type = "button";
       b.className = "cat" + (c.id === activeCat ? " is-active" : "");
@@ -368,6 +392,10 @@
         '<span class="cat__go">' + esc(t("cat_explore")) + "</span>";
       b.onclick = function () {
         activeCat = c.id;
+        activeSeries = null;
+        if (window.location.hash) {
+          try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+        }
         renderTabs();
         renderGrid();
         // On small screens the category wall is tall - bring results into view.
@@ -378,6 +406,160 @@
       };
       tabs.appendChild(b);
     });
+  }
+
+  // ---------- platform series: second level under Firearm Parts ----------
+  // An armorer buys by weapon family, not by part name: AR-15, AK, MP5, Glock.
+  // The wall lists the families; opening one shows the parts filed under it
+  // (products carry `series: "<id>"`; none are stocked yet, so the series page
+  // opens the inquiry path instead of an empty grid).
+  function seriesHit(s, q) {
+    if (!q) return true;
+    return (s.name.en + " " + s.name.zh + " " + s.aka + " " + s.id).toLowerCase().indexOf(q) !== -1;
+  }
+  function sgLabel(gid) {
+    var g = SGROUPS.filter(function (x) { return x.id === gid; })[0];
+    return g ? t(g.key) : gid;
+  }
+  function seriesCounts() {
+    var m = {};
+    getProducts().forEach(function (p) { if (p.series) m[p.series] = (m[p.series] || 0) + 1; });
+    return m;
+  }
+  function seriesCard(s, idx, counts) {
+    var n = counts[s.id] || 0;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "scard";
+    // Only a stocked family carries a count badge: 49 identical "coming soon"
+    // chips would be noise, and the wall header already says parts are being
+    // stocked. A number here is a real signal, not decoration.
+    b.innerHTML =
+      '<span class="scard__top">' +
+        '<span class="scard__idx">' + (idx < 9 ? "0" : "") + (idx + 1) + "</span>" +
+        (n ? '<span class="scard__num">' + esc(n + " " + t("cat_unit")) + "</span>" : "") +
+      "</span>" +
+      '<span class="scard__name">' + esc(loc(s.name)) + "</span>" +
+      '<span class="scard__aka">' + esc(s.aka) + "</span>" +
+      '<span class="scard__go">' + esc(t("sg_go")) + "</span>";
+    b.onclick = function () { openSeries(s.id); };
+    return b;
+  }
+  // Grouped wall. `withGroups` prints the platform headings; a search hit list
+  // is a flat run instead so it does not scatter across seven sections.
+  function appendSeriesWall(grid, list, counts, withGroups) {
+    var idx = 0;
+    var groups = withGroups ? SGROUPS : [{ id: "" }];
+    groups.forEach(function (g) {
+      var items = withGroups ? list.filter(function (x) { return x.group === g.id; }) : list;
+      if (!items.length) return;
+      if (withGroups) {
+        var head = document.createElement("div");
+        head.className = "sgrid__group";
+        head.innerHTML = '<span class="sgrid__gname">' + esc(t(g.key)) + "</span>" +
+          '<span class="sgrid__gline"></span>' +
+          '<span class="sgrid__gnum">' + items.length + "</span>";
+        grid.appendChild(head);
+      }
+      items.forEach(function (x) { grid.appendChild(seriesCard(x, idx++, counts)); });
+    });
+  }
+  function renderSeriesWall(grid) {
+    var q = (searchTerm || "").toLowerCase();
+    var list = seriesOf(activeCat).filter(function (s) { return seriesHit(s, q); });
+    grid.classList.add("is-series");
+    grid.innerHTML = "";
+    appendSeriesWall(grid, list, seriesCounts(), true);
+    return list;
+  }
+  function seriesBlock(list) {
+    var wrap = document.createElement("div");
+    wrap.className = "sgrid sgrid--inline";
+    appendSeriesWall(wrap, list, seriesCounts(), false);
+    return wrap;
+  }
+  // A family with no stocked SKU still has to answer "what can you make for
+  // this gun?". The part categories for its platform become the visible shelf,
+  // each one quoting by model, so the page never reads as an empty search.
+  function buildPartTiles(groupId) {
+    var parts = t("sg_p_" + groupId).split("\u00b7")
+      .map(function (x) { return x.trim(); })
+      .filter(function (x) { return !!x; });
+    var wrap = document.createElement("div");
+    wrap.className = "partsgrid";
+    parts.forEach(function (name) {
+      var d = document.createElement("div");
+      d.className = "pcard";
+      d.innerHTML = '<span class="pcard__name">' + esc(name) + "</span>" +
+        '<span class="pcard__note">' + esc(t("sg_by_model")) + "</span>";
+      wrap.appendChild(d);
+    });
+    return wrap;
+  }
+  function seriesInquiryMail(s) {
+    var subject = t("sg_inq_subject") + loc(s.name);
+    var body = t("sg_inq_body")
+      .replace(/\{series\}/g, loc(s.name))
+      .replace(/\{aka\}/g, s.aka);
+    return "mailto:" + CFG.sellerEmail +
+      "?subject=" + encodeURIComponent(subject) +
+      "&body=" + encodeURIComponent(body);
+  }
+  function seriesInquiryWa(s) {
+    return waLink(t("sg_inq_subject") + loc(s.name) + " / " + s.aka);
+  }
+  function openSeries(id) {
+    activeSeries = seriesById(id) ? id : null;
+    try {
+      history.replaceState(null, "", "#" + activeCat + (activeSeries ? "/" + activeSeries : ""));
+    } catch (e) {}
+    renderGrid();
+    var bar = $(".toolbar");
+    // Only on phones does the wall sit far enough below to need the jump.
+    if (bar && bar.scrollIntoView && window.innerWidth < 760) {
+      try { bar.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+  }
+  function seriesHeadEl() { return $("#seriesHead"); }
+  function renderSeriesHead(s) {
+    var el = seriesHeadEl();
+    if (!el) return;
+    if (!s) { el.hidden = true; el.innerHTML = ""; return; }
+    var n = seriesCounts()[s.id] || 0;
+    el.hidden = false;
+    el.className = "serieshead";
+    el.innerHTML =
+      '<button type="button" class="shead__back">\u2190 ' + esc(t("sg_all")) + "</button>" +
+      '<div class="shead">' +
+        '<div class="shead__main">' +
+          '<p class="shead__eyebrow">' + esc(sgLabel(s.group)) + "</p>" +
+          '<h3 class="shead__title">' + esc(loc(s.name)) + "</h3>" +
+          '<p class="shead__aka">' + esc(s.aka) + "</p>" +
+          '<p class="shead__parts"><b>' + esc(t("sg_parts")) + "</b><span>" + esc(t("sg_p_" + s.group)) + "</span></p>" +
+        "</div>" +
+        '<div class="shead__side">' +
+          '<span class="shead__soon">' + esc(n ? n + " " + t("cat_unit") : t("sg_soon")) + "</span>" +
+          '<a class="btn btn--sm btn--accent" href="' + esc(seriesInquiryMail(s)) + '">' + esc(t("sg_inquiry")) + "</a>" +
+          (CFG.whatsapp
+            ? '<a class="btn btn--sm btn--ghost" target="_blank" rel="noopener" href="' + esc(seriesInquiryWa(s)) + '">WhatsApp</a>'
+            : "") +
+        "</div>" +
+      "</div>" +
+      '<p class="shead__note">' + esc(t("sg_note")) + "</p>";
+    var back = el.querySelector(".shead__back");
+    if (back) back.onclick = function () { openSeries(null); };
+  }
+  function renderWallHead(cur) {
+    var el = seriesHeadEl();
+    if (!el) return;
+    el.hidden = false;
+    el.className = "serieshead serieshead--wall";
+    el.innerHTML =
+      '<div class="shead__main">' +
+        '<p class="shead__eyebrow">PLATFORM SERIES</p>' +
+        '<h3 class="shead__title">' + esc(cur ? t(cur.key) : "") + "</h3>" +
+        '<p class="shead__hint">' + esc(t("sg_hint")) + "</p>" +
+      "</div>";
   }
 
   // ---------- Upcoming category placeholder ----------
@@ -475,31 +657,64 @@
 
   function renderGrid() {
     var grid = $("#grid");
+    var searching = !!searchTerm;
+    var cur = CATS.filter(function (c) { return c.id === activeCat; })[0];
+    // A series is only meaningful inside its own category.
+    if (!seriesOf(activeCat).length) activeSeries = null;
+    if (activeSeries && !seriesById(activeSeries)) activeSeries = null;
+
+    // Firearm Parts opens on the platform wall: rifle / SMG / sniper / shotgun /
+    // launcher / machine gun / pistol, each drilling into its own parts list.
+    if (!searching && seriesOf(activeCat).length && !activeSeries) {
+      var shown = renderSeriesWall(grid);
+      renderWallHead(cur);
+      $("#count").textContent = shown.length + " " + t("sg_unit");
+      $("#noResult").style.display = shown.length ? "none" : "block";
+      return;
+    }
+    var curSeries = activeSeries ? seriesById(activeSeries) : null;
+    if (!searching && curSeries) renderSeriesHead(curSeries);
+    else renderSeriesHead(null);
+
     var list = getProducts();
     // Browsing is category-by-category (no "All Products" view). Searching is
     // the one exception: it spans every category so a keyword is never lost.
-    var searching = !!searchTerm;
-    if (!searching) list = list.filter(function (p) { return p.category === activeCat; });
+    if (!searching) list = list.filter(function (p) {
+      if (p.category !== activeCat) return false;
+      if (activeSeries && p.series !== activeSeries) return false;
+      return true;
+    });
     if (searching) {
       var q = searchTerm.toLowerCase();
       list = list.filter(function (p) {
-        var s = (p.name.en + " " + p.name.zh + " " + p.sku + " " + p.desc.en + " " + p.desc.zh).toLowerCase();
-        return s.indexOf(q) !== -1;
+        var hay = (p.name.en + " " + p.name.zh + " " + p.sku + " " + p.desc.en + " " + p.desc.zh).toLowerCase();
+        return hay.indexOf(q) !== -1;
       });
     }
+    // A keyword often names a weapon family rather than a part ("Glock", "AK"):
+    // show the matching series above the results instead of a dead end.
+    var hitSeries = searching
+      ? SERIES.filter(function (x) { return seriesHit(x, searchTerm.toLowerCase()); })
+      : [];
     list = noPhotoLast(list);
+    grid.classList.remove("is-series");
     grid.innerHTML = "";
+    if (hitSeries.length) grid.appendChild(seriesBlock(hitSeries));
+    if (!searching && curSeries && !list.length) grid.appendChild(buildPartTiles(curSeries.group));
     var showCustom = !searching && (activeCat === "custom");
     if (showCustom) grid.appendChild(buildCustomCard());
-    var cur = CATS.filter(function (c) { return c.id === activeCat; })[0];
-    var catName = searching ? t("cat_search") : (cur ? t(cur.key) : "");
-    var cntTxt = list.length
-      ? list.length + " " + t("result_count")
-      : (cur && cur.upcoming ? t("cat_soon") : "0 " + t("result_count"));
+    var catName = searching ? t("cat_search")
+      : (curSeries ? loc(curSeries.name) : (cur ? t(cur.key) : ""));
+    var bits = [];
+    if (list.length) bits.push(list.length + " " + t("result_count"));
+    if (hitSeries.length) bits.push(hitSeries.length + " " + t("sg_unit"));
+    var cntTxt = bits.length
+      ? bits.join(" \u00b7 ")
+      : (curSeries ? t("sg_by_model") : (cur && cur.upcoming ? t("cat_soon") : "0 " + t("result_count")));
     $("#count").textContent = catName + (catName ? " / " : "") + (showCustom
       ? (list.length ? t("custom_count") + " - " + list.length + " " + t("result_count") : t("custom_count"))
       : cntTxt);
-    $("#noResult").style.display = (list.length || showCustom || (cur && cur.upcoming)) ? "none" : "block";
+    $("#noResult").style.display = (list.length || showCustom || hitSeries.length || (cur && cur.upcoming)) ? "none" : "block";
 
     // Upcoming category with no stock yet: keep the shelf occupied with one
     // "stocking" card instead of an empty page, so the inquiry path stays open.
@@ -1007,10 +1222,13 @@
 
   // ---------- init ----------
   function init() {
-    // Deep link: #custom opens the Custom / OEM contact tab directly,
-    // so sales can share a direct URL to the contact window.
-    var hashCat = normCat((window.location.hash || "").replace(/^#/, ""));
-    if (CATS.filter(function (c) { return c.id === hashCat; }).length) activeCat = hashCat;
+    // Deep link: #accessories opens the platform wall, #accessories/ar15 one
+    // series, #custom the contact window. Sales shares these URLs directly.
+    var hs = parseHash();
+    if (CATS.filter(function (c) { return c.id === hs.cat; }).length) {
+      activeCat = hs.cat;
+      if (seriesById(hs.series)) activeSeries = hs.series;
+    }
     applyI18n();
     renderTabs();
     renderGrid();
@@ -1091,10 +1309,13 @@
     // is already on the page — e.g. when the shared link is clicked in a chat
     // or the address bar changes only the fragment, which does not reload.
     window.addEventListener("hashchange", function () {
-      var h = normCat((window.location.hash || "").replace(/^#/, ""));
-      if (!h || h === activeCat) return;
-      if (!CATS.filter(function (c) { return c.id === h; }).length) return;
-      activeCat = h;
+      var h = parseHash();
+      if (!h.cat) return;
+      if (!CATS.filter(function (c) { return c.id === h.cat; }).length) return;
+      var sid = seriesById(h.series) ? h.series : null;
+      if (h.cat === activeCat && sid === activeSeries) return;
+      activeCat = h.cat;
+      activeSeries = sid;
       renderTabs();
       renderGrid();
       var bar = $(".toolbar");
