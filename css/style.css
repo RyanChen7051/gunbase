@@ -1837,10 +1837,62 @@ html[lang="ar"] .cat__name, html[lang="hi"] .cat__name { font-size: 18px; letter
 html[lang="ar"] .term .big, html[lang="hi"] .term .big { font-size: 22px; }
 html[lang="ar"] .film__txt .film__playlabel, html[lang="hi"] .film__txt .film__playlabel { font-size: 21px; letter-spacing: 0; }
 
+
 /* ==================================================================
-   v21 · 品牌横幅首屏（hero-brand.jpg）
-   桌面（≥1300px）用完整横幅，内嵌 GUNBASE logo 与标题垂直错开；
-   窄屏（≤1299px）改用 hero-brand-narrow.jpg——同一张图去掉 logo
-   的裁切版（手部特写+沙漠），避免 cover 裁切留下 "NBASE"/® 残片
-   压在标题后面。品牌识别由顶部导航的白色 logo 承担。
+   v22 · 品牌横幅「完整不裁切」首屏
+   横幅 2.2:1，旧的 object-fit:cover + 固定 830px 高会把左右各裁 ~190px，
+   手机上更是只剩中间手部。这里改为：图片按原比例完整铺满宽度、
+   高度自适应撑开 hero；文字叠在图片下缘的暗化渐变上（桌面），
+   窄屏图太矮则文字改到图片下方正常流式。
    ================================================================== */
+.hero {
+  min-height: 0;
+  display: block;
+  background: var(--bg);
+}
+.hero__bg {
+  position: relative; inset: auto; z-index: 0;
+  overflow: hidden; line-height: 0;
+}
+.hero__bg picture { display: block; width: 100%; height: auto; }
+.hero__bg img {
+  display: block; width: 100%; height: auto;
+  object-fit: contain;
+  filter: saturate(.94) contrast(1.03);
+  animation: none; /* 缩放动画会再次裁掉画面边缘 */
+}
+.hero__bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg,
+    rgba(11,12,11,.96) 0%, rgba(11,12,11,.72) 18%,
+    rgba(11,12,11,.2) 46%, rgba(11,12,11,0) 68%);
+}
+.hero__grid { mask-image: linear-gradient(180deg, transparent 30%, #000 78%); }
+html[dir="rtl"] .hero__grid { mask-image: linear-gradient(180deg, transparent 30%, #000 78%); }
+html[dir="rtl"] .hero__bg::after {
+  background: linear-gradient(0deg,
+    rgba(11,12,11,.96) 0%, rgba(11,12,11,.72) 18%,
+    rgba(11,12,11,.2) 46%, rgba(11,12,11,0) 68%);
+}
+/* 文字与数据条叠在图片下缘 */
+.hero .wrap.hero__in {
+  position: absolute; left: 0; right: 0; bottom: 80px; z-index: 3;
+  max-width: var(--maxw); margin: 0 auto; padding: 0 20px; padding-bottom: 0;
+}
+.hero .hbar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  background: rgba(11,12,11,.72);
+}
+
+/* ≤1299px：图按比例变矮（1024 时约 465px），文字从图上移到图下方，
+   避免标题压住 logo、按钮被数据条盖住 */
+@media (max-width: 1299px) {
+  .hero__bg::after { background: linear-gradient(0deg, rgba(11,12,11,.55), rgba(11,12,11,0)); }
+  html[dir="rtl"] .hero__bg::after { background: linear-gradient(0deg, rgba(11,12,11,.55), rgba(11,12,11,0)); }
+  .hero .wrap.hero__in {
+    position: relative; left: auto; right: auto; bottom: auto;
+    padding: 26px 18px 30px;
+  }
+  .hero .hbar { position: relative; left: auto; right: auto; bottom: auto; }
+  .hero__grid { display: none; }
+}
