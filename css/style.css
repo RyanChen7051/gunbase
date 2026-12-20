@@ -1938,3 +1938,18 @@ html[lang="zh-Hans"] .hero .kick .kick__2,
 html[lang="zh-Hant"] .hero .kick .kick__2 {
   letter-spacing: .12em; /* 中文不需要拉丁字母那样宽的字距 */
 }
+
+/* ==================================================================
+   v25 · kick 标签位置：非中文版移到标题下方
+   原 kick 在标题上方、紧贴图里烧入的 GUNBASE logo。其余语言把整排标签
+   移到标题（GEAR）下方：hero__in 改 flex column，用 order 把 kick 放到
+   display 之后、hero__sub 之前；简中/繁中保持标题上方不动。
+   ================================================================== */
+.hero__in { display: flex; flex-direction: column; }
+.hero .display, .hero h1 { order: 1; }
+.hero .kick { order: 2; margin: 6px 0 16px; }
+.hero__sub { order: 3; }
+.hero__cta { order: 4; }
+/* 简中/繁中：kick 留在标题上方 */
+html[lang="zh-Hans"] .hero .kick,
+html[lang="zh-Hant"] .hero .kick { order: 0; margin: 0 0 20px; }
