@@ -1896,3 +1896,19 @@ html[dir="rtl"] .hero__bg::after {
   .hero .hbar { position: relative; left: auto; right: auto; bottom: auto; }
   .hero__grid { display: none; }
 }
+
+/* ==================================================================
+   v23 · 中文首屏重排
+   中文方块字比拉丁字母宽，原 clamp(24px,7.4vw,86px) 在 1440 下两行会
+   向上顶到图上烧入的 GUNBASE logo（logo 位于图高 38%–49% 处）。
+   简/繁中标题改小到可单行排下，文字块随 bottom 定位整体上移空间，
+   把 logo 完整让出来；金色收尾词、词间点分隔保持不变。
+   ================================================================== */
+html[lang="zh-Hans"] .hero .display,
+html[lang="zh-Hant"] .hero .display {
+  font-size: clamp(26px, 4vw, 56px);
+  line-height: 1.12;
+}
+/* 单行标题后副标题与按钮适度上提，保持首屏重心紧凑 */
+html[lang="zh-Hans"] .hero__sub,
+html[lang="zh-Hant"] .hero__sub { margin-top: 18px; }
