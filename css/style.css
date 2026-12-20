@@ -1912,3 +1912,29 @@ html[lang="zh-Hant"] .hero .display {
 /* 单行标题后副标题与按钮适度上提，保持首屏重心紧凑 */
 html[lang="zh-Hans"] .hero__sub,
 html[lang="zh-Hant"] .hero__sub { margin-top: 18px; }
+
+/* ==================================================================
+   v24 · hero 小标题（kick）对比度修复
+   .kick__2 原本是 #94908a 浅灰，中文标题缩成单行后这排字正好落在图上
+   偏亮的天空上，浅灰对浅色几乎融进背景。改成近白色 + 双层暗描边，
+   并给中文一点字重，保证在深浅背景上都读得清。
+   ================================================================== */
+.hero .kick .kick__2 {
+  color: #fff;
+  font-weight: 700;
+  /* 这排字落在图上近白的天空上，浅灰/纯描边都发糊；用暖黑底衬做成一个
+     tactical 风格编号标签，白字清晰，且呼应金色主题。 */
+  text-shadow: 0 1px 2px rgba(0,0,0,.9);
+  background: rgba(14,15,13,.82);
+  border-left: 2px solid var(--accent);
+  padding: 3px 9px;
+}
+.hero .kick span:first-child {
+  -webkit-text-stroke: .5px rgba(0,0,0,.8);
+  paint-order: stroke fill;
+  text-shadow: 0 1px 3px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,.9);
+}
+html[lang="zh-Hans"] .hero .kick .kick__2,
+html[lang="zh-Hant"] .hero .kick .kick__2 {
+  letter-spacing: .12em; /* 中文不需要拉丁字母那样宽的字距 */
+}
