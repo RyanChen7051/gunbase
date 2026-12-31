@@ -1308,9 +1308,9 @@ window.GUNBASE_PRODUCTS = [
     image: "GB-094.jpg"
   },
   {
-    id: "GB-FA-TCCC-B",
+    id: "GB-FA-FR-B",
     category: "firstaid",
-    name: { en: "TCCC Basic Battlefield First Aid", zh: "TCCC 基础战场急救" },
+    name: { en: "Frontline Rescue Basic Course", zh: "火线救护基础课程" },
     sku: "GB-FA-001",
     desc: { en: "2-day introductory course: MARCH sequence, tourniquet application, wound packing and casualty drags.", zh: "2 天入门课程：MARCH 流程、止血带使用、伤口填塞与伤员拖曳。" },
     price: 0,
@@ -1319,9 +1319,9 @@ window.GUNBASE_PRODUCTS = [
     image: ""
   },
   {
-    id: "GB-FA-TCCC-A",
+    id: "GB-FA-FR-A",
     category: "firstaid",
-    name: { en: "TCCC Advanced Trauma Course", zh: "TCCC 高级战创伤课程" },
+    name: { en: "Frontline Rescue Advanced Trauma Course", zh: "火线救护高级战创伤课程" },
     sku: "GB-FA-002",
     desc: { en: "5-day advanced course: needle decompression, airway management, IV/IO access and team casualty care.", zh: "5 天高级课程：针式减压、气道管理、静脉/骨内通路与团队救护。" },
     price: 0,

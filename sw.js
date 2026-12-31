@@ -1,5 +1,5 @@
 // GunBase 火械基地 — Service Worker (offline app shell)
-var CACHE = "gunbase-v47";
+var CACHE = "gunbase-v48";
 var SHELL = [
   "./",
   "index.html",

@@ -1,7 +1,7 @@
 {
   "name": "GunBase 火械基地",
   "short_name": "GunBase",
-  "description": "Tactical scopes, battlefield first-aid courses and field-grade gear. Request a quote online.",
+  "description": "Tactical scopes, Frontline Rescue courses and field-grade gear. Request a quote online.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
